@@ -1,0 +1,34 @@
+{
+  "geeknative": "0.1.1",
+  "migrations": [
+    "favicon-ico",
+    "logic-log-plugin",
+    "dev-error-overlay"
+  ],
+  "migrationsPrepared": [],
+  "files": {
+    ".claude/agents/android-engineer.md": "sha256-2b600b199d118bc27e2b7b2dfaf265a0917036a9cfcfb98a27f18f2e148e33c0",
+    ".claude/agents/ios-engineer.md": "sha256-49653324585b530fd69efb3006fb857411c767690ca143931271c41e0f7d7f42",
+    ".claude/agents/web-engineer.md": "sha256-985e52bff14073d471a6d627663980e2c0b8df2965545e00120a315148a416f0",
+    ".geeknative/framework.mk": "sha256-db62b8c1c6ee24890e7f22a8633d210b3fbbe5f33cfa8fdd47d832d12f275f69",
+    ".geeknative/hooks/after-edit.mjs": "sha256-b79998312c003e5d517403252844c3cf7ab0516862d3c605a5a48b8c9be387b5",
+    ".geeknative/hooks/parity-guard.mjs": "sha256-f8179be144532c080c4cb921b7669a84a3671243b914bf985de1e6bc581c2f23",
+    ".geeknative/hooks/subagent-context.mjs": "sha256-1eecfc06ed0233c9b176d3ce22968b081d4ca164092182eb4f85e25311bef3db",
+    ".geeknative/playbooks/bug.md": "sha256-2fcf1819978159957d8e3df35e7da3faa9c54b0e94087fec82673c122db34e61",
+    ".geeknative/playbooks/design.md": "sha256-9e011a883b01cf31a4e2266877a03bf99810552473cbdcba0e0ea81234fa2ff1",
+    ".geeknative/playbooks/engineering.md": "sha256-9e072e55dfd4510b676ebc028aba6ba02daecb24ffa072f9f4816cbc27474124",
+    ".geeknative/playbooks/feature.md": "sha256-d63784a2af55b93120c8fddfa9b136eefb3cbeb9810d95e30d769bd7c54466f3",
+    ".geeknative/playbooks/logic.md": "sha256-718804cfdf140e1a722d80cb1a541b743997a632011ee32720cd2be7232fdaf6",
+    ".geeknative/playbooks/notifications.md": "sha256-dd6236b9834d1ccf591fd66f94e3afc1548cf8c40e057b86669abaec642c97a2",
+    ".geeknative/playbooks/platform-specific.md": "sha256-246048a1652f4867c4102f32a0dc322ad10719ea7ee8046d2f2a674e720615e4",
+    ".geeknative/playbooks/product.md": "sha256-4b217ac47bb2670d831385f040c885afcf0e734765e629a9ef5427a63a3ebbe7",
+    ".geeknative/templates/feature.md": "sha256-7a64b439de366710dd26d87539384bc7db1da9f30ac2c3e6046979be03671ea5"
+  },
+  "blocks": {
+    "AGENTS.md": "sha256-c5834193608676fe1528d72f6085e614ffc825ba538f697531fe90950419cf10",
+    "apps/android/AGENTS.md": "sha256-1a24ea8827ddbff9e84fa854e7e8184b41c8d43eb94b9aa9bb28c760db38aa58",
+    "apps/ios/AGENTS.md": "sha256-3cbebc7d340e50ef54e02feea7bbdf9684c2ba9daa28b8a3f49738e9775781ab",
+    "apps/web/AGENTS.md": "sha256-bc2db66a87db98e226c08d9236bd38508e6964f8a4abb322049f6c27c02ad696",
+    "CLAUDE.md": "sha256-5bef0e642c202e950cff4b495c2563c5a3586255c1dbac2035c3f9b5967f9fbf"
+  }
+}
