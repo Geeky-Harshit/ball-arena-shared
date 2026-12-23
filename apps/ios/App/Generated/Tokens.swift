@@ -16,6 +16,14 @@ nonisolated enum AppColors {
     static let outline = Color(light: 0xD8DCE5FF, dark: 0x2D3343FF)
     static let error = Color(light: 0xDC2626FF, dark: 0xF87171FF)
     static let onError = Color(light: 0xFFFFFFFF, dark: 0x450A0AFF)
+    static let ball1 = Color(light: 0xE11D48FF, dark: 0xFB7185FF)
+    static let ball2 = Color(light: 0xEA580CFF, dark: 0xFB923CFF)
+    static let ball3 = Color(light: 0xCA8A04FF, dark: 0xFACC15FF)
+    static let ball4 = Color(light: 0x16A34AFF, dark: 0x4ADE80FF)
+    static let ball5 = Color(light: 0x0891B2FF, dark: 0x22D3EEFF)
+    static let ball6 = Color(light: 0x2563EBFF, dark: 0x60A5FAFF)
+    static let ball7 = Color(light: 0x7C3AEDFF, dark: 0xA78BFAFF)
+    static let ball8 = Color(light: 0xDB2777FF, dark: 0xF472B6FF)
 }
 
 /// Spacing, in points.
@@ -46,6 +54,7 @@ nonisolated enum AppIconSize {
 /// Fixed sizes (touch targets and the like), in points.
 nonisolated enum AppSize {
     static let touchTarget: CGFloat = 48
+    static let ball: CGFloat = 12
 }
 
 /// Text styles in Inter, the shared typeface. Each scales with its Dynamic Type style, so it follows the user's text size setting.

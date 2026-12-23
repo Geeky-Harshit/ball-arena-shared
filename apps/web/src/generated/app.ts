@@ -2,7 +2,7 @@
 
 /** The app's name, identifier and version, shared with the iOS and Android apps. */
 export const AppIdentity = {
-  name: "Ball Arena Native",
+  name: "Animator",
   id: "com.example.ballarenanative",
   version: "1.0.0",
   build: 1,
@@ -14,7 +14,7 @@ export const AppIdentity = {
   userInterfaceStyle: "automatic",
   splashResizeMode: "contain",
   web: {
-    shortName: "Ball Arena Native",
+    shortName: "Animator",
     manifest: false,
   },
 } as const

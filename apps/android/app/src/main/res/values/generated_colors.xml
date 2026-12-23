@@ -12,4 +12,12 @@
     <color name="token_outline">#FFD8DCE5</color>
     <color name="token_error">#FFDC2626</color>
     <color name="token_on_error">#FFFFFFFF</color>
+    <color name="token_ball1">#FFE11D48</color>
+    <color name="token_ball2">#FFEA580C</color>
+    <color name="token_ball3">#FFCA8A04</color>
+    <color name="token_ball4">#FF16A34A</color>
+    <color name="token_ball5">#FF0891B2</color>
+    <color name="token_ball6">#FF2563EB</color>
+    <color name="token_ball7">#FF7C3AED</color>
+    <color name="token_ball8">#FFDB2777</color>
 </resources>

@@ -5,10 +5,11 @@ import UIKit
 struct RootView: View {
     @Environment(AppContainer.self) private var container
     @State private var path: [Route] = []
+    @State private var homeViewModel = HomeViewModel()
 
     var body: some View {
         NavigationStack(path: $path) {
-            HomeScreen()
+            HomeScreen(viewModel: homeViewModel)
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .settings:

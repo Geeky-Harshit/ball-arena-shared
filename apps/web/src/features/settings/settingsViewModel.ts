@@ -1,6 +1,6 @@
 import { queryOptions, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
-import { useHydrated } from '#/generated/hydrated'
+import { useHydrated } from '#/core/hydrated'
 
 /** The appearance choice. Stored ids are `system`, `light`, and `dark`. */
 export const Appearance = {

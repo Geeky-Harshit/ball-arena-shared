@@ -28,6 +28,7 @@ export const AppIconSize = {
 /** Fixed sizes (touch targets and the like), in px. */
 export const AppSize = {
   touchTarget: 48,
+  ball: 12,
 } as const
 
 /** Each text style's size in px at the default text size (styles themselves are the text-* classes). */

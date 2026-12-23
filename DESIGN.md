@@ -7,7 +7,7 @@ design changes. Token values live in contracts/tokens.json; this file explains h
 
 ## Direction
 
-_Not described yet. Describe the look you want (for example "calm and minimal" or "bold and playful") and your coding agent will set colors, type and spacing to match._
+A performance lab with a dark arena, bright balls, a controls column beside the play area, and a dense HUD of live numbers. Light mode keeps the same structure on a pale background so the balls stay easy to count.
 
 ## Consistency
 
@@ -36,10 +36,12 @@ Defined in contracts/tokens.json and compiled into each app by `make gen`.
 |---|---|---|---|
 | Color `primary` | `AppColors.primary` | `AppTheme.colors.primary` | `bg-primary`, `text-primary` |
 | Color `onPrimary` | `AppColors.onPrimary` | `AppTheme.colors.onPrimary` | `text-on-primary` |
+| Color `ball1` … `ball8` | `AppColors.ball1` … `AppColors.ball8` | `AppTheme.colors.ball1` … `ball8` | canvas fill from generated token values |
 | Spacing `md` | `AppSpacing.md` | `AppSpacing.md` | `p-md`, `gap-md` |
 | Radius `lg` | `AppRadius.lg` | `AppRadius.lg` | `rounded-lg` |
 | Icon size `md` | `AppIconSize.md` | `AppIconSize.md` | `size-icon-md` |
 | Size `touchTarget` | `AppSize.touchTarget` | `AppSize.touchTarget` | `size-touch-target`, `min-h-touch-target` |
+| Size `ball` | `AppSize.ball` | `AppSize.ball` | `AppSize.ball` from generated tokens |
 | Type `title` | `AppTypography.title` | `AppTypography.title` | `text-title` |
 | Motion `snappy` (a spring) | `AppMotion.snappy` | `AppMotion.snappy()` | `ease-snappy duration-snappy` |
 | Motion `standard` curve, `fast` duration | `AppMotion.standard(AppMotion.fast)` | `AppMotion.standard(AppMotion.fast)` | `ease-standard duration-fast` |
@@ -53,10 +55,11 @@ Defined in contracts/tokens.json and compiled into each app by `make gen`.
 - `primary` / `onPrimary`: the brand color, for primary actions and selection.
 - `outline`: borders and dividers.
 - `error` / `onError`: errors and destructive actions.
+- `ball1` … `ball8`: the arena palette. A ball's `colorIndex` selects one of these eight colors.
 
 **Type roles.** `display`, `headline`, `title`, `body`, `label`, `caption`. Each has a size, line height and weight that every app uses. On iOS each role also names the Dynamic Type style it scales with; on Android sizes are sp and on web rem, so text follows the user's text size setting everywhere. Line height applies on Android and web (SwiftUI text takes its line spacing from the font).
 
-**Motion.** Durations, easing curves and springs live in contracts/tokens.json `motion`, so an animation takes the same time and feels the same on every platform. Use a spring for things the user moves or toggles, `standard` for things that change on their own, `decelerate` for things that enter and `accelerate` for things that leave. Every animation respects the system's reduce-motion setting: iOS passes it through `AppMotion.reduced(_:_:)`, Android follows the system animation scale, and web wraps motion in `motion-safe:`. Which transitions a screen uses (push, sheet, fade) stays native.
+**Motion.** Durations, easing curves and springs live in contracts/tokens.json `motion`, so an animation takes the same time and feels the same on every platform. Use a spring for things the user moves or toggles, `standard` for things that change on their own, `decelerate` for things that enter and `accelerate` for things that leave. Every animation respects the system's reduce-motion setting: iOS passes it through `AppMotion.reduced(_:_:)`, Android follows the system animation scale, and web wraps motion in `motion-safe:`. Which transitions a screen uses (push, sheet, fade) stays native. The ball simulation is the product under test, so reduce-motion does not freeze the arena. The HUD uses no decorative motion.
 
 **Elevation.** Shadows live in contracts/tokens.json `elevation`. Use them only for things that float above the content (a bottom bar, a floating button, a dragged card). A shadow can be tinted with a color token (`"color": "primary"`), so it follows dark mode.
 
@@ -77,6 +80,9 @@ How each platform builds the shared patterns. Add a row whenever a new pattern a
 | Card | `AppColors.surface` fill, `AppRadius.lg` corners | `Surface` in `AppTheme.colors.surface`, `AppRadius.lg` corners | `bg-surface rounded-lg` |
 | Primary action | `.buttonStyle(.primary)` (Core/DesignSystem/PrimaryButtonStyle.swift): `onPrimary` on `primary`. Not plain `.borderedProminent`, whose white text is unreadable on a light dark-mode `primary` | `Button` | `button` with `bg-primary text-on-primary` |
 | Icon | `Image(AppIcon.settings)` (a template image) | `Icon(AppIcons.settings, contentDescription = ...)` | `<AppIcons.settings className="size-icon-md" />` |
+| Arena | One SwiftUI `Canvas` filling the remaining Home space, balls drawn from Home state | One Compose `Canvas` filling the remaining Home space, balls drawn from Home state | One `<canvas>` filling the remaining Home space, balls drawn from Home state |
+| HUD | Caption labels and body values in a wrapping row of metrics | Caption labels and body values in a wrapping row of metrics | Caption labels and body values in a wrapping row of metrics |
+| Benchmark picker | Buttons listing Light, Medium, Heavy, Extreme, and Stress | Buttons listing the same five presets | Buttons listing the same five presets |
 
 ## Accessibility
 
@@ -84,3 +90,4 @@ How each platform builds the shared patterns. Add a row whenever a new pattern a
 - Every icon-only button has a label from contracts/strings.
 - Touch targets are at least `touchTarget` (48) on every platform: above 44 pt on iOS and 44 px on web, and exactly 48 dp on Android. Use the token instead of a number. On web, aim for 44 px or more (WCAG 2.5.8 requires 24 px at least), as the header link and the radio rows do.
 - Text meets WCAG AA contrast (4.5:1 for body text) in light and dark mode.
+- The arena has an accessibility label from contracts/strings. The HUD metrics are readable text, not color alone.

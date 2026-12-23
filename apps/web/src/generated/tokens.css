@@ -49,6 +49,14 @@
   --color-outline: #d8dce5;
   --color-error: #dc2626;
   --color-on-error: #ffffff;
+  --color-ball1: #e11d48;
+  --color-ball2: #ea580c;
+  --color-ball3: #ca8a04;
+  --color-ball4: #16a34a;
+  --color-ball5: #0891b2;
+  --color-ball6: #2563eb;
+  --color-ball7: #7c3aed;
+  --color-ball8: #db2777;
 
   /* shadcn/ui names, mapped onto the tokens above */
   --color-foreground: var(--color-on-background);
@@ -105,6 +113,7 @@
 
   /* fixed sizes: size-touch-target, min-h-touch-target, ... */
   --spacing-touch-target: 48px;
+  --spacing-ball: 12px;
 
   --text-display: 2.125rem;
   --text-display--line-height: 2.5625rem;
@@ -157,4 +166,12 @@
   --color-outline: #2d3343;
   --color-error: #f87171;
   --color-on-error: #450a0a;
+  --color-ball1: #fb7185;
+  --color-ball2: #fb923c;
+  --color-ball3: #facc15;
+  --color-ball4: #4ade80;
+  --color-ball5: #22d3ee;
+  --color-ball6: #60a5fa;
+  --color-ball7: #a78bfa;
+  --color-ball8: #f472b6;
 }

@@ -13,6 +13,7 @@ import androidx.navigation3.ui.NavDisplay
 import app.core.LocalAppContainer
 import app.features.notifications.NotificationRoutes
 import app.features.home.HomeScreen
+import app.features.home.HomeViewModel
 import app.features.settings.SettingsScreen
 import app.features.settings.SettingsViewModel
 
@@ -41,14 +42,16 @@ fun AppNavigation() {
         ),
         entryProvider = entryProvider {
             entry<Route.Home> {
-                HomeScreen(onOpenSettings = { backStack.add(Route.Settings) })
+                HomeScreen(
+                    viewModel = viewModel { HomeViewModel() },
+                    onOpenSettings = { backStack.add(Route.Settings) },
+                )
             }
             entry<Route.Settings> {
                 SettingsScreen(
                     viewModel = viewModel {
                         SettingsViewModel(container.settingsRepository)
                     },
-                    notifications = container.notificationsRepository,
                     onBack = { backStack.removeLastOrNull() },
                 )
             }

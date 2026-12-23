@@ -1,6 +1,7 @@
 package app.features.notifications
 
-import app.core.notificationsDataStore
+import android.content.Context
+import androidx.datastore.preferences.preferencesDataStore
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import java.time.Instant
@@ -8,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 
 private val pushJson = Json { ignoreUnknownKeys = true }
+private val Context.notificationsDataStore by preferencesDataStore(name = "notifications")
 
 /**
  * Writes a push into the local inbox. FCM calls this while the app is running.

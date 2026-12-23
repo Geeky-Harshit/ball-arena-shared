@@ -3,7 +3,7 @@ package app.generated
 
 /** The app's name, identifier and version, shared with the iOS and web apps. */
 object AppIdentity {
-    const val NAME = "Ball Arena Native"
+    const val NAME = "Animator"
     const val ID = "com.example.ballarenanative"
     const val VERSION = "1.0.0"
     const val BUILD = 1

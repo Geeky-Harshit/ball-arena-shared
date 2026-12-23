@@ -170,23 +170,12 @@ private struct DevErrorLogHeightKey: PreferenceKey {
 }
 
 nonisolated enum DevErrorSupport {
-    private nonisolated(unsafe) static let observer = DevErrorObserver()
     private nonisolated(unsafe) static var started = false
 
     static func start() {
         guard !started else { return }
         started = true
-        setLogicErrorObserver(observer: observer)
         startDevErrorListener()
-    }
-}
-
-private nonisolated final class DevErrorObserver: LogicErrorObserver, @unchecked Sendable {
-    func onError(reportJson: String) {
-        let json = reportJson
-        DispatchQueue.main.async {
-            DevErrorCenter.shared.show(json: json)
-        }
     }
 }
 

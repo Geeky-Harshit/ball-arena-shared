@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
 import { useEffect } from 'react'
-import { useHydrated } from '#/generated/hydrated'
+import { useHydrated } from '#/core/hydrated'
 import { appearanceFromId, appearanceIsDark, settingsStoredQuery } from '#/features/settings/settingsViewModel'
 import { APPEARANCE_STORAGE_KEY } from '#/features/settings/LocalStorageSettingsRepository'
 

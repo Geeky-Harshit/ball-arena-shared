@@ -14,14 +14,110 @@ nonisolated enum Strings {
         String.localizedStringWithFormat(NSLocalizedString("devError.inLocation", comment: ""), at)
     }
 
+    /// Ball arena
+    static var homeArena: String { NSLocalizedString("home.arena", comment: "") }
+
+    /// Arena
+    static var homeArenaTitle: String { NSLocalizedString("home.arenaTitle", comment: "") }
+
+    /// Ball collisions
+    static var homeBallCollisions: String { NSLocalizedString("home.ballCollisions", comment: "") }
+
+    /// Ball glow
+    static var homeBallGlow: String { NSLocalizedString("home.ballGlow", comment: "") }
+
+    /// Ball radius
+    static var homeBallRadius: String { NSLocalizedString("home.ballRadius", comment: "") }
+
+    /// Ball speed
+    static var homeBallSpeed: String { NSLocalizedString("home.ballSpeed", comment: "") }
+
+    /// Ball trails
+    static var homeBallTrails: String { NSLocalizedString("home.ballTrails", comment: "") }
+
+    /// Extreme 5000
+    static var homeBenchmarkExtreme: String { NSLocalizedString("home.benchmarkExtreme", comment: "") }
+
+    /// Heavy 1000
+    static var homeBenchmarkHeavy: String { NSLocalizedString("home.benchmarkHeavy", comment: "") }
+
+    /// Light 100
+    static var homeBenchmarkLight: String { NSLocalizedString("home.benchmarkLight", comment: "") }
+
+    /// Medium 500
+    static var homeBenchmarkMedium: String { NSLocalizedString("home.benchmarkMedium", comment: "") }
+
+    /// Stress 10000
+    static var homeBenchmarkStress: String { NSLocalizedString("home.benchmarkStress", comment: "") }
+
+    /// Ball cap reached
+    static var homeCapReached: String { NSLocalizedString("home.capReached", comment: "") }
+
+    /// Controls
+    static var homeControlsTitle: String { NSLocalizedString("home.controlsTitle", comment: "") }
+
+    /// Duplication multiplier
+    static var homeDuplicationMultiplier: String { NSLocalizedString("home.duplicationMultiplier", comment: "") }
+
+    /// Initial balls
+    static var homeInitialBalls: String { NSLocalizedString("home.initialBalls", comment: "") }
+
+    /// Maximum balls
+    static var homeMaximumBalls: String { NSLocalizedString("home.maximumBalls", comment: "") }
+
+    /// Active balls
+    static var homeMetricsActiveBalls: String { NSLocalizedString("home.metricsActiveBalls", comment: "") }
+
+    /// Benchmark
+    static var homeMetricsBenchmark: String { NSLocalizedString("home.metricsBenchmark", comment: "") }
+
+    /// Elapsed (s)
+    static var homeMetricsElapsed: String { NSLocalizedString("home.metricsElapsed", comment: "") }
+
+    /// FPS
+    static var homeMetricsFps: String { NSLocalizedString("home.metricsFps", comment: "") }
+
+    /// Max FPS
+    static var homeMetricsMaxFps: String { NSLocalizedString("home.metricsMaxFps", comment: "") }
+
+    /// Memory (MB)
+    static var homeMetricsMemory: String { NSLocalizedString("home.metricsMemory", comment: "") }
+
+    /// Min FPS
+    static var homeMetricsMinFps: String { NSLocalizedString("home.metricsMinFps", comment: "") }
+
+    /// Total created
+    static var homeMetricsTotalCreated: String { NSLocalizedString("home.metricsTotalCreated", comment: "") }
+
+    /// Unavailable
+    static var homeMetricsUnavailable: String { NSLocalizedString("home.metricsUnavailable", comment: "") }
+
+    /// Wall collisions
+    static var homeMetricsWallCollisions: String { NSLocalizedString("home.metricsWallCollisions", comment: "") }
+
     /// Settings
     static var homeOpenSettings: String { NSLocalizedString("home.openSettings", comment: "") }
 
-    /// This app is built natively for iOS, Android and the web from one shared spec. Describe what you want to build to your coding agent, and it will build it for all three.
-    static var homeWelcomeBody: String { NSLocalizedString("home.welcomeBody", comment: "") }
+    /// Pause
+    static var homePause: String { NSLocalizedString("home.pause", comment: "") }
 
-    /// You're all set
-    static var homeWelcomeTitle: String { NSLocalizedString("home.welcomeTitle", comment: "") }
+    /// Presets
+    static var homePresetsTitle: String { NSLocalizedString("home.presetsTitle", comment: "") }
+
+    /// Random seed
+    static var homeRandomSeed: String { NSLocalizedString("home.randomSeed", comment: "") }
+
+    /// Reset
+    static var homeReset: String { NSLocalizedString("home.reset", comment: "") }
+
+    /// Resume
+    static var homeResume: String { NSLocalizedString("home.resume", comment: "") }
+
+    /// Start
+    static var homeStart: String { NSLocalizedString("home.start", comment: "") }
+
+    /// Wall duplication
+    static var homeWallDuplication: String { NSLocalizedString("home.wallDuplication", comment: "") }
 
     /// Close menu
     static var navCloseMenu: String { NSLocalizedString("nav.closeMenu", comment: "") }

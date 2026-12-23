@@ -1,10 +1,10 @@
 {
-  "name": "Ball Arena Native",
+  "name": "Animator",
   "id": "com.example.ballarenanative",
   "version": "1.0.0",
   "build": 1,
   "defaultLocale": "en",
-  "consistency": "adapted",
+  "consistency": "strict",
   "platforms": [
     "ios",
     "android",
@@ -39,7 +39,7 @@
     "softwareKeyboardLayoutMode": "resize"
   },
   "web": {
-    "name": "Ball Arena Native",
+    "name": "Animator",
     "lang": "en"
   }
 }

@@ -1,23 +1,18 @@
 # Product
 
-<!--
-What the app is and who it's for. Your coding agent fills this in when you describe your app,
-and keeps it current as the product changes. Keep it short: details belong in spec/features/.
--->
-
 ## In one sentence
 
-_Not described yet. Tell your coding agent what you want to build._
+Animator is a cross-platform ball-multiplication arena: colored balls bounce, duplicate on wall hits, and report live performance numbers while a developer tunes the load.
 
 ## Who it's for
 
-_Not described yet._
+Developers who want to see how an iOS device, an Android device, or a browser holds up as the number of moving balls grows.
 
 ## Features
 
 | Feature | Spec | Summary |
 |---|---|---|
-| Home | [spec/features/home.md](spec/features/home.md) | Starter screen with a welcome card |
+| Home | [spec/features/home.md](spec/features/home.md) | Arena, run controls, sim settings, presets, and a live performance HUD |
 | Settings | [spec/features/settings.md](spec/features/settings.md) | Appearance (System, Light, Dark) and app version |
 
 ## Platforms
@@ -28,7 +23,7 @@ _Not described yet._
 | Android | Kotlin, Jetpack Compose | Android 7.0 (API 24) |
 | Web | React, TanStack Start | Safari 16.4, Chrome 111, Firefox 128 |
 
-**Consistency:** `adapted` in `contracts/app.json`. Same flows, data, copy and brand; `n/a` is allowed.
+**Consistency:** `strict` in `contracts/app.json`. Same features, screens and behavior on every platform, with native controls.
 
 ## Glossary
 
@@ -36,7 +31,17 @@ Domain terms, defined once. Code uses these exact names on every platform.
 
 | Term | Meaning |
 |---|---|
+| Arena | The rectangular play area where balls move and bounce |
+| Ball | A colored circle with a position, velocity, radius, and palette index |
+| Wall collision | A ball touching an arena edge, which reverses that axis and may duplicate the ball |
+| Benchmark | A named load preset: Light, Medium, Heavy, Extreme, or Stress |
+| Cap | The maximum number of active balls |
+| Multiplier | How many new balls a wall hit may add |
+| HUD | The on-screen readout of simulation counters and device meters |
 
 ## Out of scope
 
-_Nothing yet._
+- Gravity
+- Sound
+- Saved run history
+- A backend

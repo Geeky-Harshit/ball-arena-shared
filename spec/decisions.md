@@ -2,9 +2,21 @@
 
 A dated log of product and technical decisions, and of assumptions made along the way. Newest first.
 
-## 2026-12-02: Settings state lives in Rust
+## 2026-12-22: Home simulation lives in each app
 
-What the user sees does not change. `settings_load` and `settings_reduce` in `core/crates/modules/settings` own the appearance choice: the default for a missing or unknown stored value, the next choice after a tap, and the id to persist. Each view model calls those functions and performs the effects. Repositories store the raw string under `settings.appearance` and do not interpret it. Copy, the version line, and applying the choice to UIKit, the system night mode, or the document stay in the apps. The web document script that runs before the Rust module loads still matches `appearance_is_dark`, because the module is not available before the first paint.
+`contracts/app.json` keeps `logic: native`. Each app's `HomeViewModel` owns bounce, spawn, counters, presets, and the HUD snapshot. Screens draw that snapshot. Shared Rust is not used for Home. Nothing is stored across launches.
+
+## 2026-12-22: Home is a ball-multiplication arena
+
+Animator's Home screen is the arena. Default benchmark is Light (2 start balls, cap 100). Other caps: Medium 500, Heavy 1000, Extreme 5000, Stress 10000. Defaults: speed 180, radius 22, multiplier 8, seed 1; trails, glow, ball collisions, and wall duplication on. The frame loop runs only while the sim is running.
+
+## 2026-12-22: Product is Animator, strict consistency
+
+The product name is Animator. Consistency is `strict`: the same features, screens, and behavior on iOS, Android, and web, with native controls.
+
+## 2026-12-02: Settings state lives in each app
+
+What the user sees does not change. Each app's `SettingsViewModel` owns the appearance choice: the default for a missing or unknown stored value, the next choice after a tap, and the id to persist. Repositories store the raw string under `settings.appearance`. Copy, the version line, and applying the choice to UIKit, the system night mode, or the document stay in the apps. The web document script that runs before hydration still matches `appearanceIsDark`.
 
 ## 2026-10-30: Cross-platform consistency audit
 
@@ -41,7 +53,7 @@ Found by that check: on web, opening `/settings` directly with Dark stored showe
 
 ## 2026-12-22: Cross-platform consistency
 
-Configured as **adapted**: same flows, data, copy and brand; n/a is allowed.
+Configured as **strict**: same features, screens and behavior on every platform, with native controls.
 
 ## 2026-12-22: Platforms
 

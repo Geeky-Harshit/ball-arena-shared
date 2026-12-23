@@ -11,9 +11,41 @@ const messages: Record<Locale, Record<string, string | Plural>> = {
     "common.back": "Back",
     "devError.dismiss": "Dismiss",
     "devError.inLocation": "in {at}",
+    "home.arena": "Ball arena",
+    "home.arenaTitle": "Arena",
+    "home.ballCollisions": "Ball collisions",
+    "home.ballGlow": "Ball glow",
+    "home.ballRadius": "Ball radius",
+    "home.ballSpeed": "Ball speed",
+    "home.ballTrails": "Ball trails",
+    "home.benchmarkExtreme": "Extreme 5000",
+    "home.benchmarkHeavy": "Heavy 1000",
+    "home.benchmarkLight": "Light 100",
+    "home.benchmarkMedium": "Medium 500",
+    "home.benchmarkStress": "Stress 10000",
+    "home.capReached": "Ball cap reached",
+    "home.controlsTitle": "Controls",
+    "home.duplicationMultiplier": "Duplication multiplier",
+    "home.initialBalls": "Initial balls",
+    "home.maximumBalls": "Maximum balls",
+    "home.metricsActiveBalls": "Active balls",
+    "home.metricsBenchmark": "Benchmark",
+    "home.metricsElapsed": "Elapsed (s)",
+    "home.metricsFps": "FPS",
+    "home.metricsMaxFps": "Max FPS",
+    "home.metricsMemory": "Memory (MB)",
+    "home.metricsMinFps": "Min FPS",
+    "home.metricsTotalCreated": "Total created",
+    "home.metricsUnavailable": "Unavailable",
+    "home.metricsWallCollisions": "Wall collisions",
     "home.openSettings": "Settings",
-    "home.welcomeBody": "This app is built natively for iOS, Android and the web from one shared spec. Describe what you want to build to your coding agent, and it will build it for all three.",
-    "home.welcomeTitle": "You're all set",
+    "home.pause": "Pause",
+    "home.presetsTitle": "Presets",
+    "home.randomSeed": "Random seed",
+    "home.reset": "Reset",
+    "home.resume": "Resume",
+    "home.start": "Start",
+    "home.wallDuplication": "Wall duplication",
     "nav.closeMenu": "Close menu",
     "nav.home": "Home",
     "nav.openMenu": "Open menu",
@@ -60,17 +92,145 @@ export const strings = {
   },
   /** in {at} */
   devErrorInLocation: (args: { at: string }) => text("devError.inLocation", args),
+  /** Ball arena */
+  get homeArena() {
+    return text("home.arena")
+  },
+  /** Arena */
+  get homeArenaTitle() {
+    return text("home.arenaTitle")
+  },
+  /** Ball collisions */
+  get homeBallCollisions() {
+    return text("home.ballCollisions")
+  },
+  /** Ball glow */
+  get homeBallGlow() {
+    return text("home.ballGlow")
+  },
+  /** Ball radius */
+  get homeBallRadius() {
+    return text("home.ballRadius")
+  },
+  /** Ball speed */
+  get homeBallSpeed() {
+    return text("home.ballSpeed")
+  },
+  /** Ball trails */
+  get homeBallTrails() {
+    return text("home.ballTrails")
+  },
+  /** Extreme 5000 */
+  get homeBenchmarkExtreme() {
+    return text("home.benchmarkExtreme")
+  },
+  /** Heavy 1000 */
+  get homeBenchmarkHeavy() {
+    return text("home.benchmarkHeavy")
+  },
+  /** Light 100 */
+  get homeBenchmarkLight() {
+    return text("home.benchmarkLight")
+  },
+  /** Medium 500 */
+  get homeBenchmarkMedium() {
+    return text("home.benchmarkMedium")
+  },
+  /** Stress 10000 */
+  get homeBenchmarkStress() {
+    return text("home.benchmarkStress")
+  },
+  /** Ball cap reached */
+  get homeCapReached() {
+    return text("home.capReached")
+  },
+  /** Controls */
+  get homeControlsTitle() {
+    return text("home.controlsTitle")
+  },
+  /** Duplication multiplier */
+  get homeDuplicationMultiplier() {
+    return text("home.duplicationMultiplier")
+  },
+  /** Initial balls */
+  get homeInitialBalls() {
+    return text("home.initialBalls")
+  },
+  /** Maximum balls */
+  get homeMaximumBalls() {
+    return text("home.maximumBalls")
+  },
+  /** Active balls */
+  get homeMetricsActiveBalls() {
+    return text("home.metricsActiveBalls")
+  },
+  /** Benchmark */
+  get homeMetricsBenchmark() {
+    return text("home.metricsBenchmark")
+  },
+  /** Elapsed (s) */
+  get homeMetricsElapsed() {
+    return text("home.metricsElapsed")
+  },
+  /** FPS */
+  get homeMetricsFps() {
+    return text("home.metricsFps")
+  },
+  /** Max FPS */
+  get homeMetricsMaxFps() {
+    return text("home.metricsMaxFps")
+  },
+  /** Memory (MB) */
+  get homeMetricsMemory() {
+    return text("home.metricsMemory")
+  },
+  /** Min FPS */
+  get homeMetricsMinFps() {
+    return text("home.metricsMinFps")
+  },
+  /** Total created */
+  get homeMetricsTotalCreated() {
+    return text("home.metricsTotalCreated")
+  },
+  /** Unavailable */
+  get homeMetricsUnavailable() {
+    return text("home.metricsUnavailable")
+  },
+  /** Wall collisions */
+  get homeMetricsWallCollisions() {
+    return text("home.metricsWallCollisions")
+  },
   /** Settings */
   get homeOpenSettings() {
     return text("home.openSettings")
   },
-  /** This app is built natively for iOS, Android and the web from one shared spec. Describe what you want to build to your coding agent, and it will build it for all three. */
-  get homeWelcomeBody() {
-    return text("home.welcomeBody")
+  /** Pause */
+  get homePause() {
+    return text("home.pause")
   },
-  /** You're all set */
-  get homeWelcomeTitle() {
-    return text("home.welcomeTitle")
+  /** Presets */
+  get homePresetsTitle() {
+    return text("home.presetsTitle")
+  },
+  /** Random seed */
+  get homeRandomSeed() {
+    return text("home.randomSeed")
+  },
+  /** Reset */
+  get homeReset() {
+    return text("home.reset")
+  },
+  /** Resume */
+  get homeResume() {
+    return text("home.resume")
+  },
+  /** Start */
+  get homeStart() {
+    return text("home.start")
+  },
+  /** Wall duplication */
+  get homeWallDuplication() {
+    return text("home.wallDuplication")
   },
   /** Close menu */
   get navCloseMenu() {

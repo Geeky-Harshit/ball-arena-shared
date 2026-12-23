@@ -38,6 +38,14 @@ data class AppColorTokens(
     val outline: Color,
     val error: Color,
     val onError: Color,
+    val ball1: Color,
+    val ball2: Color,
+    val ball3: Color,
+    val ball4: Color,
+    val ball5: Color,
+    val ball6: Color,
+    val ball7: Color,
+    val ball8: Color,
 )
 
 val LightAppColors = AppColorTokens(
@@ -52,6 +60,14 @@ val LightAppColors = AppColorTokens(
     outline = Color(0xFFD8DCE5),
     error = Color(0xFFDC2626),
     onError = Color(0xFFFFFFFF),
+    ball1 = Color(0xFFE11D48),
+    ball2 = Color(0xFFEA580C),
+    ball3 = Color(0xFFCA8A04),
+    ball4 = Color(0xFF16A34A),
+    ball5 = Color(0xFF0891B2),
+    ball6 = Color(0xFF2563EB),
+    ball7 = Color(0xFF7C3AED),
+    ball8 = Color(0xFFDB2777),
 )
 
 val DarkAppColors = AppColorTokens(
@@ -66,6 +82,14 @@ val DarkAppColors = AppColorTokens(
     outline = Color(0xFF2D3343),
     error = Color(0xFFF87171),
     onError = Color(0xFF450A0A),
+    ball1 = Color(0xFFFB7185),
+    ball2 = Color(0xFFFB923C),
+    ball3 = Color(0xFFFACC15),
+    ball4 = Color(0xFF4ADE80),
+    ball5 = Color(0xFF22D3EE),
+    ball6 = Color(0xFF60A5FA),
+    ball7 = Color(0xFFA78BFA),
+    ball8 = Color(0xFFF472B6),
 )
 
 /** Maps the tokens onto Material 3 color roles, so stock components match the design. */
@@ -134,6 +158,7 @@ object AppIconSize {
 /** Fixed sizes (touch targets and the like). */
 object AppSize {
     val touchTarget = 48.dp
+    val ball = 12.dp
 }
 
 /** The shared typeface, Inter, from contracts/fonts. */

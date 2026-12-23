@@ -39,8 +39,6 @@ import app.generated.AppRadius
 import app.generated.AppSize
 import app.generated.AppSpacing
 import app.generated.AppTypography
-import app.generated.LogicErrorObserver
-import app.generated.setLogicErrorObserver
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import org.json.JSONObject
@@ -156,17 +154,11 @@ fun DevErrorOverlay() {
 }
 
 object DevErrorSupport {
-    private val observer = DevErrorObserver()
     @Volatile private var started = false
 
     fun start() {
         if (started) return
         started = true
-        try {
-            setLogicErrorObserver(observer)
-        } catch (_: Throwable) {
-            // The host library is missing in a JVM preview. The terminal log still works after a real launch.
-        }
         Thread({ listen() }, "geeknative-dev-error").apply { isDaemon = true }.start()
     }
 
@@ -185,13 +177,6 @@ object DevErrorSupport {
         } catch (_: Throwable) {
             // The port is taken, or this process is a preview. The run terminal still has the report.
         }
-    }
-}
-
-private class DevErrorObserver : LogicErrorObserver {
-    override fun onError(reportJson: String) {
-        val json = reportJson
-        Handler(Looper.getMainLooper()).post { DevErrorState.show(json) }
     }
 }
 

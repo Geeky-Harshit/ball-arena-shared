@@ -2,7 +2,7 @@
 
 /// The app's name, identifier and version, shared with the Android and web apps.
 nonisolated enum AppIdentity {
-    static let name = "Ball Arena Native"
+    static let name = "Animator"
     static let id = "com.example.ballarenanative"
     static let version = "1.0.0"
     static let build = 1
