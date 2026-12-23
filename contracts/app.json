@@ -10,7 +10,7 @@
     "android",
     "web"
   ],
-  "logic": "native",
+  "logic": "shared",
   "orientation": "default",
   "userInterfaceStyle": "automatic",
   "icon": {

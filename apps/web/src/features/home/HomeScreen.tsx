@@ -1,24 +1,19 @@
 import { useEffect, useRef, type ChangeEvent, type ReactNode } from 'react'
 import { AppCard } from '#/core/designsystem/AppCard'
 import { Page } from '#/core/designsystem/Page'
+import { Benchmark, benchmarkOptions, homeLoad, type HomeState } from '#/generated/logic/logic'
 import { strings } from '#/generated/strings'
-import {
-  BALL_PALETTE_SIZE,
-  Benchmark,
-  BENCHMARKS,
-  DEFAULT_ARENA_HEIGHT,
-  DEFAULT_ARENA_WIDTH,
-  useHomeSelector,
-  useHomeViewModel,
-  type HomeViewModel,
-} from './homeViewModel'
+import { HomeViewModelProvider, useHomeActions, useHomeState } from './homeViewModel'
 
-/** Counts HomeScreen renders so AC-home-14 can assert the shell stays still on ticks. */
+/** Counts Home page-shell renders so AC-home-14 can assert the shell stays still on ticks. */
 export let homePageRenderCount = 0
 
 export function resetHomePageRenderCount() {
   homePageRenderCount = 0
 }
+
+const BALL_PALETTE_SIZE = 8
+const defaultArena = homeLoad()
 
 const buttonClass =
   'inline-flex min-h-touch-target items-center justify-center rounded-md bg-primary px-md text-label text-on-primary disabled:opacity-50'
@@ -72,12 +67,11 @@ function ballColor(index: number): string {
   return getComputedStyle(swatch).backgroundColor
 }
 
-function drawArena(canvas: HTMLCanvasElement, viewModel: HomeViewModel) {
+function drawArena(canvas: HTMLCanvasElement, state: HomeState) {
   const context = canvas.getContext('2d')
   if (!context) return
-  const state = viewModel.getState()
-  const width = canvas.clientWidth || state.arenaWidth
-  const height = canvas.clientHeight || state.arenaHeight
+  const width = canvas.clientWidth || state.arena_width
+  const height = canvas.clientHeight || state.arena_height
   const ratio = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1
   const pixelWidth = Math.max(1, Math.round(width * ratio))
   const pixelHeight = Math.max(1, Math.round(height * ratio))
@@ -96,9 +90,9 @@ function drawArena(canvas: HTMLCanvasElement, viewModel: HomeViewModel) {
     context.fillStyle = background
     context.fillRect(0, 0, width, height)
   }
-  const radius = state.radius
   for (const ball of state.balls) {
-    const color = ballColor(ball.colorIndex % BALL_PALETTE_SIZE)
+    const color = ballColor(ball.color_index % BALL_PALETTE_SIZE)
+    const radius = ball.radius
     if (state.glow) {
       context.globalAlpha = 0.28
       context.fillStyle = color
@@ -114,35 +108,45 @@ function drawArena(canvas: HTMLCanvasElement, viewModel: HomeViewModel) {
   }
 }
 
-function HomeArena({ viewModel }: { viewModel: HomeViewModel }) {
+function idleDrawKey(state: HomeState) {
+  if (state.running) return 'running'
+  const balls = state.balls.map((ball) => `${ball.id}:${ball.x}:${ball.y}:${ball.radius}:${ball.color_index}`).join('|')
+  return `${state.started}:${state.trails}:${state.glow}:${state.radius}:${state.arena_width}:${state.arena_height}:${balls}`
+}
+
+function HomeArena() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const running = useHomeSelector(viewModel, (state) => state.running)
-  const trails = useHomeSelector(viewModel, (state) => state.trails)
-  const glow = useHomeSelector(viewModel, (state) => state.glow)
-  const radius = useHomeSelector(viewModel, (state) => state.radius)
+  const snapshotRef = useRef(defaultArena)
+  const running = useHomeState((state) => {
+    snapshotRef.current = state
+    return state.running
+  })
+  const idleKey = useHomeState(idleDrawKey)
+  const { setArenaSize, tick, reportFrame } = useHomeActions()
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
 
     const reportSize = () => {
-      viewModel.setArenaSize(canvas.clientWidth, canvas.clientHeight)
-      drawArena(canvas, viewModel)
+      void setArenaSize(canvas.clientWidth, canvas.clientHeight)
+      drawArena(canvas, snapshotRef.current)
     }
     reportSize()
 
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(reportSize)
     observer?.observe(canvas)
 
-    const unsubscribe = viewModel.subscribe(() => {
-      if (!viewModel.getState().running) drawArena(canvas, viewModel)
-    })
-
     return () => {
       observer?.disconnect()
-      unsubscribe()
     }
-  }, [viewModel, trails, glow, radius])
+  }, [setArenaSize, idleKey])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || running) return
+    drawArena(canvas, snapshotRef.current)
+  }, [idleKey, running])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -157,13 +161,13 @@ function HomeArena({ viewModel }: { viewModel: HomeViewModel }) {
       if (cancelled) return
       const dt = last === 0 ? 0 : (now - last) / 1000
       last = now
-      const width = canvas.clientWidth || viewModel.getState().arenaWidth
-      const height = canvas.clientHeight || viewModel.getState().arenaHeight
-      viewModel.tick(dt, width, height)
-      drawArena(canvas, viewModel)
+      const width = canvas.clientWidth || snapshotRef.current.arena_width
+      const height = canvas.clientHeight || snapshotRef.current.arena_height
+      void tick(dt, width, height)
+      drawArena(canvas, snapshotRef.current)
       if (now - lastReport >= 250) {
         const fps = dt > 0 ? 1 / dt : 0
-        viewModel.reportFrame(fps, readMemoryMb())
+        void reportFrame(fps, readMemoryMb())
         lastReport = now
       }
       frame = requestAnimationFrame(loop)
@@ -173,7 +177,7 @@ function HomeArena({ viewModel }: { viewModel: HomeViewModel }) {
       cancelled = true
       cancelAnimationFrame(frame)
     }
-  }, [running, viewModel])
+  }, [running, tick, reportFrame])
 
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-on-background">
@@ -186,23 +190,24 @@ function HomeArena({ viewModel }: { viewModel: HomeViewModel }) {
         ref={canvasRef}
         data-testid="home.arena"
         aria-label={strings.homeArena}
-        width={DEFAULT_ARENA_WIDTH}
-        height={DEFAULT_ARENA_HEIGHT}
+        width={defaultArena.arena_width}
+        height={defaultArena.arena_height}
         className="absolute inset-0 size-full"
       />
     </div>
   )
 }
 
-function HomeRunControls({ viewModel }: { viewModel: HomeViewModel }) {
-  const running = useHomeSelector(viewModel, (state) => state.running)
-  const started = useHomeSelector(viewModel, (state) => state.started)
+function HomeRunControls() {
+  const running = useHomeState((state) => state.running)
+  const started = useHomeState((state) => state.started)
+  const { start, pause, resume, reset } = useHomeActions()
   return (
     <div className="flex flex-wrap gap-md">
-      <button type="button" data-testid="home.start" className={buttonClass} disabled={started} onClick={() => viewModel.start()}>
+      <button type="button" data-testid="home.start" className={buttonClass} disabled={started} onClick={() => void start()}>
         {strings.homeStart}
       </button>
-      <button type="button" data-testid="home.pause" className={secondaryButtonClass} disabled={!running} onClick={() => viewModel.pause()}>
+      <button type="button" data-testid="home.pause" className={secondaryButtonClass} disabled={!running} onClick={() => void pause()}>
         {strings.homePause}
       </button>
       <button
@@ -210,11 +215,11 @@ function HomeRunControls({ viewModel }: { viewModel: HomeViewModel }) {
         data-testid="home.resume"
         className={secondaryButtonClass}
         disabled={!started || running}
-        onClick={() => viewModel.resume()}
+        onClick={() => void resume()}
       >
         {strings.homeResume}
       </button>
-      <button type="button" data-testid="home.reset" className={secondaryButtonClass} onClick={() => viewModel.reset()}>
+      <button type="button" data-testid="home.reset" className={secondaryButtonClass} onClick={() => void reset()}>
         {strings.homeReset}
       </button>
     </div>
@@ -278,17 +283,19 @@ function ToggleField({
   )
 }
 
-function HomeControls({ viewModel }: { viewModel: HomeViewModel }) {
-  const initialBalls = useHomeSelector(viewModel, (state) => state.initialBalls)
-  const speed = useHomeSelector(viewModel, (state) => state.speed)
-  const radius = useHomeSelector(viewModel, (state) => state.radius)
-  const cap = useHomeSelector(viewModel, (state) => state.cap)
-  const multiplier = useHomeSelector(viewModel, (state) => state.multiplier)
-  const seed = useHomeSelector(viewModel, (state) => state.seed)
-  const trails = useHomeSelector(viewModel, (state) => state.trails)
-  const glow = useHomeSelector(viewModel, (state) => state.glow)
-  const ballCollisions = useHomeSelector(viewModel, (state) => state.ballCollisions)
-  const wallDuplication = useHomeSelector(viewModel, (state) => state.wallDuplication)
+function HomeControls() {
+  const initialBalls = useHomeState((state) => state.initial_balls)
+  const speed = useHomeState((state) => state.speed)
+  const radius = useHomeState((state) => state.radius)
+  const cap = useHomeState((state) => state.cap)
+  const multiplier = useHomeState((state) => state.multiplier)
+  const seed = useHomeState((state) => state.seed)
+  const trails = useHomeState((state) => state.trails)
+  const glow = useHomeState((state) => state.glow)
+  const ballCollisions = useHomeState((state) => state.ball_collisions)
+  const wallDuplication = useHomeState((state) => state.wall_duplication)
+  const { setInitialBalls, setSpeed, setRadius, setCap, setMultiplier, setSeed, setTrails, setGlow, setBallCollisions, setWallDuplication } =
+    useHomeActions()
 
   return (
     <AppCard>
@@ -300,7 +307,7 @@ function HomeControls({ viewModel }: { viewModel: HomeViewModel }) {
           value={initialBalls}
           min={1}
           max={500}
-          onChange={(value) => viewModel.setInitialBalls(value)}
+          onChange={(value) => void setInitialBalls(value)}
         />
         <NumberField
           testId="home.ballSpeed"
@@ -308,7 +315,7 @@ function HomeControls({ viewModel }: { viewModel: HomeViewModel }) {
           value={speed}
           min={20}
           max={600}
-          onChange={(value) => viewModel.setSpeed(value)}
+          onChange={(value) => void setSpeed(value)}
         />
         <NumberField
           testId="home.ballRadius"
@@ -316,7 +323,7 @@ function HomeControls({ viewModel }: { viewModel: HomeViewModel }) {
           value={radius}
           min={4}
           max={48}
-          onChange={(value) => viewModel.setRadius(value)}
+          onChange={(value) => void setRadius(value)}
         />
         <NumberField
           testId="home.maximumBalls"
@@ -324,7 +331,7 @@ function HomeControls({ viewModel }: { viewModel: HomeViewModel }) {
           value={cap}
           min={1}
           max={10000}
-          onChange={(value) => viewModel.setCap(value)}
+          onChange={(value) => void setCap(value)}
         />
         <NumberField
           testId="home.duplicationMultiplier"
@@ -332,36 +339,46 @@ function HomeControls({ viewModel }: { viewModel: HomeViewModel }) {
           value={multiplier}
           min={1}
           max={16}
-          onChange={(value) => viewModel.setMultiplier(value)}
+          onChange={(value) => void setMultiplier(value)}
         />
-        <NumberField testId="home.randomSeed" label={strings.homeRandomSeed} value={seed} min={0} onChange={(value) => viewModel.setSeed(value)} />
-        <ToggleField testId="home.ballTrails" label={strings.homeBallTrails} checked={trails} onChange={(value) => viewModel.setTrails(value)} />
-        <ToggleField testId="home.ballGlow" label={strings.homeBallGlow} checked={glow} onChange={(value) => viewModel.setGlow(value)} />
+        <NumberField
+          testId="home.randomSeed"
+          label={strings.homeRandomSeed}
+          value={Number(seed)}
+          min={0}
+          onChange={(value) => {
+            if (!Number.isFinite(value)) return
+            void setSeed(BigInt(Math.trunc(value)))
+          }}
+        />
+        <ToggleField testId="home.ballTrails" label={strings.homeBallTrails} checked={trails} onChange={(value) => void setTrails(value)} />
+        <ToggleField testId="home.ballGlow" label={strings.homeBallGlow} checked={glow} onChange={(value) => void setGlow(value)} />
         <ToggleField
           testId="home.ballCollisions"
           label={strings.homeBallCollisions}
           checked={ballCollisions}
-          onChange={(value) => viewModel.setBallCollisions(value)}
+          onChange={(value) => void setBallCollisions(value)}
         />
         <ToggleField
           testId="home.wallDuplication"
           label={strings.homeWallDuplication}
           checked={wallDuplication}
-          onChange={(value) => viewModel.setWallDuplication(value)}
+          onChange={(value) => void setWallDuplication(value)}
         />
       </fieldset>
     </AppCard>
   )
 }
 
-function HomePresets({ viewModel }: { viewModel: HomeViewModel }) {
-  const benchmark = useHomeSelector(viewModel, (state) => state.benchmark)
+function HomePresets() {
+  const benchmark = useHomeState((state) => state.benchmark)
+  const { chooseBenchmark } = useHomeActions()
   return (
     <AppCard>
       <div data-testid="home.benchmark" className="flex flex-col gap-md">
         <h2 className="text-label text-on-surface-variant">{strings.homePresetsTitle}</h2>
         <div className="flex flex-wrap gap-sm">
-          {BENCHMARKS.map((choice) => {
+          {benchmarkOptions().map((choice) => {
             const selected = choice === benchmark
             return (
               <button
@@ -369,7 +386,7 @@ function HomePresets({ viewModel }: { viewModel: HomeViewModel }) {
                 type="button"
                 className={selected ? buttonClass : secondaryButtonClass}
                 aria-pressed={selected}
-                onClick={() => viewModel.chooseBenchmark(choice)}
+                onClick={() => void chooseBenchmark(choice)}
               >
                 {benchmarkLabel(choice)}
               </button>
@@ -392,8 +409,8 @@ function HudMetric({ testId, label, children }: { testId: string; label: string;
   )
 }
 
-function ActiveBallsMetric({ viewModel }: { viewModel: HomeViewModel }) {
-  const active = useHomeSelector(viewModel, (state) => state.active)
+function ActiveBallsMetric() {
+  const active = useHomeState((state) => state.active_balls)
   return (
     <HudMetric testId="home.metrics.activeBalls" label={strings.homeMetricsActiveBalls}>
       {active}
@@ -401,8 +418,8 @@ function ActiveBallsMetric({ viewModel }: { viewModel: HomeViewModel }) {
   )
 }
 
-function TotalCreatedMetric({ viewModel }: { viewModel: HomeViewModel }) {
-  const totalCreated = useHomeSelector(viewModel, (state) => state.totalCreated)
+function TotalCreatedMetric() {
+  const totalCreated = useHomeState((state) => state.total_created)
   return (
     <HudMetric testId="home.metrics.totalCreated" label={strings.homeMetricsTotalCreated}>
       {totalCreated}
@@ -410,8 +427,8 @@ function TotalCreatedMetric({ viewModel }: { viewModel: HomeViewModel }) {
   )
 }
 
-function WallCollisionsMetric({ viewModel }: { viewModel: HomeViewModel }) {
-  const wallCollisions = useHomeSelector(viewModel, (state) => state.wallCollisions)
+function WallCollisionsMetric() {
+  const wallCollisions = useHomeState((state) => state.wall_collisions)
   return (
     <HudMetric testId="home.metrics.wallCollisions" label={strings.homeMetricsWallCollisions}>
       {wallCollisions}
@@ -419,8 +436,8 @@ function WallCollisionsMetric({ viewModel }: { viewModel: HomeViewModel }) {
   )
 }
 
-function FpsMetric({ viewModel }: { viewModel: HomeViewModel }) {
-  const fps = useHomeSelector(viewModel, (state) => state.fps)
+function FpsMetric() {
+  const fps = useHomeState((state) => state.fps)
   return (
     <HudMetric testId="home.metrics.fps" label={strings.homeMetricsFps}>
       {Math.round(fps)}
@@ -428,8 +445,8 @@ function FpsMetric({ viewModel }: { viewModel: HomeViewModel }) {
   )
 }
 
-function MaxFpsMetric({ viewModel }: { viewModel: HomeViewModel }) {
-  const maxFps = useHomeSelector(viewModel, (state) => state.maxFps)
+function MaxFpsMetric() {
+  const maxFps = useHomeState((state) => state.max_fps)
   return (
     <HudMetric testId="home.metrics.maxFps" label={strings.homeMetricsMaxFps}>
       {Math.round(maxFps)}
@@ -437,8 +454,8 @@ function MaxFpsMetric({ viewModel }: { viewModel: HomeViewModel }) {
   )
 }
 
-function MinFpsMetric({ viewModel }: { viewModel: HomeViewModel }) {
-  const minFps = useHomeSelector(viewModel, (state) => state.minFps)
+function MinFpsMetric() {
+  const minFps = useHomeState((state) => state.min_fps)
   return (
     <HudMetric testId="home.metrics.minFps" label={strings.homeMetricsMinFps}>
       {Math.round(minFps)}
@@ -446,8 +463,8 @@ function MinFpsMetric({ viewModel }: { viewModel: HomeViewModel }) {
   )
 }
 
-function MemoryMetric({ viewModel }: { viewModel: HomeViewModel }) {
-  const memory = useHomeSelector(viewModel, (state) => state.memory)
+function MemoryMetric() {
+  const memory = useHomeState((state) => state.memory)
   return (
     <HudMetric testId="home.metrics.memory" label={strings.homeMetricsMemory}>
       {memory < 0 ? strings.homeMetricsUnavailable : Math.round(memory)}
@@ -455,8 +472,8 @@ function MemoryMetric({ viewModel }: { viewModel: HomeViewModel }) {
   )
 }
 
-function ElapsedMetric({ viewModel }: { viewModel: HomeViewModel }) {
-  const elapsed = useHomeSelector(viewModel, (state) => state.elapsed)
+function ElapsedMetric() {
+  const elapsed = useHomeState((state) => state.elapsed)
   return (
     <HudMetric testId="home.metrics.elapsed" label={strings.homeMetricsElapsed}>
       {elapsed.toFixed(1)}
@@ -464,8 +481,8 @@ function ElapsedMetric({ viewModel }: { viewModel: HomeViewModel }) {
   )
 }
 
-function BenchmarkMetric({ viewModel }: { viewModel: HomeViewModel }) {
-  const benchmark = useHomeSelector(viewModel, (state) => state.benchmark)
+function BenchmarkMetric() {
+  const benchmark = useHomeState((state) => state.benchmark)
   return (
     <HudMetric testId="home.metrics.benchmark" label={strings.homeMetricsBenchmark}>
       {benchmarkLabel(benchmark)}
@@ -473,8 +490,8 @@ function BenchmarkMetric({ viewModel }: { viewModel: HomeViewModel }) {
   )
 }
 
-function CapReached({ viewModel }: { viewModel: HomeViewModel }) {
-  const atCap = useHomeSelector(viewModel, (state) => state.active === state.cap)
+function CapReached() {
+  const atCap = useHomeState((state) => state.cap_reached)
   if (!atCap) return null
   return (
     <p data-testid="home.capReached" className="mt-md text-label text-on-surface">
@@ -483,43 +500,49 @@ function CapReached({ viewModel }: { viewModel: HomeViewModel }) {
   )
 }
 
-function HomeHud({ viewModel }: { viewModel: HomeViewModel }) {
+function HomeHud() {
   return (
     <AppCard>
       <div data-testid="home.hud" className="flex flex-wrap gap-lg">
-        <ActiveBallsMetric viewModel={viewModel} />
-        <TotalCreatedMetric viewModel={viewModel} />
-        <WallCollisionsMetric viewModel={viewModel} />
-        <FpsMetric viewModel={viewModel} />
-        <MaxFpsMetric viewModel={viewModel} />
-        <MinFpsMetric viewModel={viewModel} />
-        <MemoryMetric viewModel={viewModel} />
-        <ElapsedMetric viewModel={viewModel} />
-        <BenchmarkMetric viewModel={viewModel} />
+        <ActiveBallsMetric />
+        <TotalCreatedMetric />
+        <WallCollisionsMetric />
+        <FpsMetric />
+        <MaxFpsMetric />
+        <MinFpsMetric />
+        <MemoryMetric />
+        <ElapsedMetric />
+        <BenchmarkMetric />
       </div>
-      <CapReached viewModel={viewModel} />
+      <CapReached />
     </AppCard>
   )
 }
 
-export function HomeScreen() {
+function HomePage() {
   homePageRenderCount += 1
-  const viewModel = useHomeViewModel()
-
   return (
     <Page width="full">
       <h1 className="text-display">{strings.homeArenaTitle}</h1>
-      <HomeRunControls viewModel={viewModel} />
+      <HomeRunControls />
       <div className="flex flex-col gap-xl md:flex-row">
         <div className="min-w-0 flex-1">
-          <HomeArena viewModel={viewModel} />
+          <HomeArena />
         </div>
         <div className="w-full md:w-xl">
-          <HomeControls viewModel={viewModel} />
+          <HomeControls />
         </div>
       </div>
-      <HomePresets viewModel={viewModel} />
-      <HomeHud viewModel={viewModel} />
+      <HomePresets />
+      <HomeHud />
     </Page>
+  )
+}
+
+export function HomeScreen() {
+  return (
+    <HomeViewModelProvider>
+      <HomePage />
+    </HomeViewModelProvider>
   )
 }

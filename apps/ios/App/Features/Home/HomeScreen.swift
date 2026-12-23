@@ -204,7 +204,7 @@ private struct HomeArenaView: View {
             width: radius * 2,
             height: radius * 2
         )
-        context.fill(Path(ellipseIn: rect), with: .color(ballColor(ball.colorIndex).opacity(opacity)))
+        context.fill(Path(ellipseIn: rect), with: .color(ballColor(Int(ball.colorIndex)).opacity(opacity)))
         _ = canvas
     }
 }
@@ -264,22 +264,22 @@ private struct HomeControlsPanel: View {
             numericField(Strings.homeRandomSeed, text: $seedText, id: "home.randomSeed", field: .seed, decimal: false)
             Toggle(Strings.homeBallTrails, isOn: Binding(
                 get: { viewModel.trails },
-                set: { viewModel.setTrails($0) }
+                set: { viewModel.setTrails(trails: $0) }
             ))
             .accessibilityIdentifier("home.ballTrails")
             Toggle(Strings.homeBallGlow, isOn: Binding(
                 get: { viewModel.glow },
-                set: { viewModel.setGlow($0) }
+                set: { viewModel.setGlow(glow: $0) }
             ))
             .accessibilityIdentifier("home.ballGlow")
             Toggle(Strings.homeBallCollisions, isOn: Binding(
                 get: { viewModel.ballCollisions },
-                set: { viewModel.setBallCollisions($0) }
+                set: { viewModel.setBallCollisions(ballCollisions: $0) }
             ))
             .accessibilityIdentifier("home.ballCollisions")
             Toggle(Strings.homeWallDuplication, isOn: Binding(
                 get: { viewModel.wallDuplication },
-                set: { viewModel.setWallDuplication($0) }
+                set: { viewModel.setWallDuplication(wallDuplication: $0) }
             ))
             .accessibilityIdentifier("home.wallDuplication")
         }
@@ -336,17 +336,17 @@ private struct HomeControlsPanel: View {
     private func commit(_ field: Field) {
         switch field {
         case .initialBalls:
-            if let value = Int(initialBallsText) { viewModel.setInitialBalls(value) }
+            if let value = Int32(initialBallsText) { viewModel.setInitialBalls(initialBalls: value) }
         case .speed:
-            if let value = Double(speedText) { viewModel.setSpeed(value) }
+            if let value = Double(speedText) { viewModel.setSpeed(speed: value) }
         case .radius:
-            if let value = Double(radiusText) { viewModel.setRadius(value) }
+            if let value = Double(radiusText) { viewModel.setRadius(radius: value) }
         case .cap:
-            if let value = Int(capText) { viewModel.setCap(value) }
+            if let value = Int32(capText) { viewModel.setCap(cap: value) }
         case .multiplier:
-            if let value = Int(multiplierText) { viewModel.setMultiplier(value) }
+            if let value = Int32(multiplierText) { viewModel.setMultiplier(multiplier: value) }
         case .seed:
-            if let value = Int64(seedText) { viewModel.setSeed(value) }
+            if let value = Int64(seedText) { viewModel.setSeed(seed: value) }
         }
         syncDrafts()
     }
@@ -369,9 +369,9 @@ private struct HomePresetsPanel: View {
                 .foregroundStyle(AppColors.onSurface)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: AppSpacing.sm) {
-                    ForEach(Benchmark.allCases, id: \.self) { preset in
+                    ForEach(benchmarkOptions(), id: \.self) { preset in
                         Button(benchmarkLabel(preset)) {
-                            viewModel.selectBenchmark(preset)
+                            viewModel.chooseBenchmark(benchmark: preset)
                         }
                         .buttonStyle(.bordered)
                         .tint(viewModel.benchmark == preset ? AppColors.primary : AppColors.onSurfaceVariant)
@@ -530,7 +530,7 @@ private func formatMetric(_ value: Double) -> String {
 
 #Preview {
     NavigationStack {
-        HomeScreen(viewModel: HomeViewModel())
+        HomeScreen(viewModel: HomeViewModel(repository: InMemoryHomeRepository()))
     }
     .environment(AppContainer.preview())
 }

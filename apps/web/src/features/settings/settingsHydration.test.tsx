@@ -6,6 +6,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
 import type { AppContainer } from '#/core/AppContainer'
+import { NoOpHomeRepository } from '#/features/home/NoOpHomeRepository'
 import { InMemoryNotificationsRepository } from '#/features/notifications/InMemoryNotificationsRepository'
 import { InMemorySettingsRepository } from './InMemorySettingsRepository'
 import { SettingsScreen } from './SettingsScreen'
@@ -25,7 +26,14 @@ async function settingsRouter(stored: string | null, { loadStoredFirst = false }
   const router = createRouter({
     routeTree: rootRoute.addChildren([settingsRoute]),
     history: createMemoryHistory({ initialEntries: ['/settings'] }),
-    context: { queryClient, container: { settingsRepository, notificationsRepository: new InMemoryNotificationsRepository() } },
+    context: {
+      queryClient,
+      container: {
+        settingsRepository,
+        notificationsRepository: new InMemoryNotificationsRepository(),
+        homeRepository: new NoOpHomeRepository(),
+      },
+    },
   })
   await router.load()
   // In a browser the stored value can be ready before the page finishes hydrating.

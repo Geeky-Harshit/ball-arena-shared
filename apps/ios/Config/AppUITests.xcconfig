@@ -11,3 +11,5 @@ TEST_TARGET_NAME = App
 SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated
 HEADER_SEARCH_PATHS = $(inherited) $(SRCROOT)/App/Generated
 SWIFT_INCLUDE_PATHS = $(inherited) $(SRCROOT)/App/Generated
+
+OTHER_SWIFT_FLAGS = $(inherited) -Xcc -fmodule-map-file=$(SRCROOT)/App/Generated/LogicFFI.modulemap

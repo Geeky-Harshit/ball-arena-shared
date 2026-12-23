@@ -9,7 +9,7 @@ struct HomeTests {
     /// Lays out Home inside a navigation stack, as RootView does, so a broken view fails here.
     private func renderHome() {
         let host = UIHostingController(
-            rootView: NavigationStack { HomeScreen(viewModel: HomeViewModel()) }
+            rootView: NavigationStack { HomeScreen(viewModel: HomeViewModel(repository: InMemoryHomeRepository())) }
                 .environment(AppContainer.preview())
         )
         host.loadViewIfNeeded()
@@ -18,8 +18,9 @@ struct HomeTests {
     }
 
     private func makeViewModel() -> HomeViewModel {
-        let viewModel = HomeViewModel()
-        viewModel.setArenaSize(width: 320, height: 480)
+        let viewModel = HomeViewModel(repository: InMemoryHomeRepository())
+        let loaded = homeLoad()
+        viewModel.setArenaSize(width: loaded.arenaWidth, height: loaded.arenaHeight)
         return viewModel
     }
 
@@ -42,23 +43,30 @@ struct HomeTests {
 
     @Test("AC-home-4: Light is the default benchmark and starts idle with Light's start count")
     func defaultsToIdleLight() {
+        let loaded = homeLoad()
         let viewModel = makeViewModel()
+        #expect(viewModel.benchmark == loaded.benchmark)
         #expect(viewModel.benchmark == .light)
-        #expect(viewModel.running == false)
-        #expect(viewModel.started == false)
-        #expect(viewModel.cap == 100)
-        #expect(viewModel.initialBalls == 2)
-        #expect(viewModel.activeBalls == 2)
-        #expect(viewModel.balls.count == 2)
-        #expect(viewModel.elapsed == 0)
+        #expect(viewModel.running == loaded.running)
+        #expect(viewModel.started == loaded.started)
+        #expect(viewModel.cap == loaded.cap)
+        #expect(viewModel.initialBalls == loaded.initialBalls)
+        #expect(viewModel.activeBalls == loaded.activeBalls)
+        #expect(viewModel.balls.count == loaded.balls.count)
+        #expect(viewModel.elapsed == loaded.elapsed)
+        #expect(viewModel.arenaWidth == loaded.arenaWidth)
+        #expect(viewModel.arenaHeight == loaded.arenaHeight)
+        #expect(HomeStore().state().benchmark == loaded.benchmark)
+        #expect(benchmarkOptions().count == 5)
     }
 
     @Test("AC-home-5: Start runs the sim; Pause freezes ball count and collisions; Resume continues the same run")
     func startPauseResume() {
         let viewModel = makeViewModel()
+        let started = homeReduce(state: homeLoad(), action: start())
         viewModel.start()
-        #expect(viewModel.running)
-        #expect(viewModel.started)
+        #expect(viewModel.running == started.state.running)
+        #expect(viewModel.started == started.state.started)
         #expect(tickUntilWallHit(viewModel))
 
         viewModel.tick(dt: 0.05, width: 320, height: 480)
@@ -88,7 +96,7 @@ struct HomeTests {
     @Test("AC-home-6: A wall hit below the cap increases active balls, total created, and wall collisions")
     func wallHitDuplicatesBelowCap() {
         let viewModel = makeViewModel()
-        viewModel.setBallCollisions(false)
+        viewModel.setBallCollisions(ballCollisions: false)
         viewModel.start()
         let startActive = viewModel.activeBalls
         let startCreated = viewModel.totalCreated
@@ -102,8 +110,8 @@ struct HomeTests {
     @Test("AC-home-7: At the cap, wall hits still count and active balls stay at the cap")
     func capStopsSpawning() {
         let viewModel = makeViewModel()
-        viewModel.setCap(4)
-        viewModel.setBallCollisions(false)
+        viewModel.setCap(cap: 4)
+        viewModel.setBallCollisions(ballCollisions: false)
         viewModel.start()
         for _ in 0..<800 {
             viewModel.tick(dt: 0.05, width: 320, height: 480)
@@ -128,16 +136,17 @@ struct HomeTests {
         viewModel.reportFrame(fps: 60, memoryMb: 32)
         #expect(viewModel.wallCollisions > 0)
         viewModel.reset()
-        #expect(viewModel.benchmark == .light)
-        #expect(viewModel.running == false)
-        #expect(viewModel.started == false)
-        #expect(viewModel.activeBalls == 2)
-        #expect(viewModel.totalCreated == 2)
-        #expect(viewModel.wallCollisions == 0)
-        #expect(viewModel.elapsed == 0)
-        #expect(viewModel.minFps == 0)
-        #expect(viewModel.maxFps == 0)
-        #expect(viewModel.cap == 100)
+        let loaded = homeLoad()
+        #expect(viewModel.benchmark == loaded.benchmark)
+        #expect(viewModel.running == loaded.running)
+        #expect(viewModel.started == loaded.started)
+        #expect(viewModel.activeBalls == loaded.activeBalls)
+        #expect(viewModel.totalCreated == loaded.totalCreated)
+        #expect(viewModel.wallCollisions == loaded.wallCollisions)
+        #expect(viewModel.elapsed == loaded.elapsed)
+        #expect(viewModel.minFps == loaded.minFps)
+        #expect(viewModel.maxFps == loaded.maxFps)
+        #expect(viewModel.cap == loaded.cap)
     }
 
     @Test("AC-home-9: Choosing another benchmark loads that preset")
@@ -145,19 +154,21 @@ struct HomeTests {
         let viewModel = makeViewModel()
         viewModel.start()
         viewModel.tick(dt: 0.05, width: 320, height: 480)
-        viewModel.selectBenchmark(.medium)
-        #expect(viewModel.benchmark == .medium)
-        #expect(viewModel.cap == 500)
-        #expect(viewModel.initialBalls == 2)
-        #expect(viewModel.activeBalls == 2)
-        #expect(viewModel.running == false)
-        #expect(viewModel.wallCollisions == 0)
-        #expect(viewModel.elapsed == 0)
+        let medium = homeReduce(state: homeLoad(), action: chooseBenchmark(benchmark: .medium))
+        viewModel.chooseBenchmark(benchmark: .medium)
+        #expect(viewModel.benchmark == medium.state.benchmark)
+        #expect(viewModel.cap == medium.state.cap)
+        #expect(viewModel.initialBalls == medium.state.initialBalls)
+        #expect(viewModel.activeBalls == medium.state.activeBalls)
+        #expect(viewModel.running == medium.state.running)
+        #expect(viewModel.wallCollisions == medium.state.wallCollisions)
+        #expect(viewModel.elapsed == medium.state.elapsed)
 
-        viewModel.selectBenchmark(.stress)
-        #expect(viewModel.benchmark == .stress)
-        #expect(viewModel.cap == 10_000)
-        #expect(viewModel.activeBalls == 2)
+        let stress = homeReduce(state: medium.state, action: chooseBenchmark(benchmark: .stress))
+        viewModel.chooseBenchmark(benchmark: .stress)
+        #expect(viewModel.benchmark == stress.state.benchmark)
+        #expect(viewModel.cap == stress.state.cap)
+        #expect(viewModel.activeBalls == stress.state.activeBalls)
     }
 
     @Test("AC-home-10: After a running sample, the HUD shows FPS, min FPS, max FPS, and memory (or unavailable)")
@@ -189,20 +200,21 @@ struct HomeTests {
         viewModel.start()
         #expect(tickUntilWallHit(viewModel))
         #expect(viewModel.activeBalls > 2)
-        viewModel.setCap(50)
-        #expect(viewModel.cap == 50)
-        #expect(viewModel.running == false)
-        #expect(viewModel.started == false)
-        #expect(viewModel.activeBalls == 2)
-        #expect(viewModel.wallCollisions == 0)
-        #expect(viewModel.elapsed == 0)
+        let capped = homeReduce(state: homeLoad(), action: setCap(cap: 50))
+        viewModel.setCap(cap: 50)
+        #expect(viewModel.cap == capped.state.cap)
+        #expect(viewModel.running == capped.state.running)
+        #expect(viewModel.started == capped.state.started)
+        #expect(viewModel.activeBalls == capped.state.activeBalls)
+        #expect(viewModel.wallCollisions == capped.state.wallCollisions)
+        #expect(viewModel.elapsed == capped.state.elapsed)
     }
 
     @Test("AC-home-12: Turning wall duplication off stops new balls on wall hits")
     func wallDuplicationOffStopsSpawns() {
         let viewModel = makeViewModel()
-        viewModel.setBallCollisions(false)
-        viewModel.setWallDuplication(false)
+        viewModel.setBallCollisions(ballCollisions: false)
+        viewModel.setWallDuplication(wallDuplication: false)
         viewModel.start()
         #expect(tickUntilWallHit(viewModel))
         let hits = viewModel.wallCollisions

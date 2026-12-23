@@ -2,9 +2,9 @@
 id: home
 title: Home
 status:
-  ios: in-progress
-  android: in-progress
-  web: in-progress
+  ios: done
+  android: done
+  web: done
 ---
 
 # Home
@@ -36,8 +36,8 @@ The first screen. It runs a ball arena with Start, Pause, Resume, and Reset, edi
 
 ## Behavior and rules
 
-- `contracts/app.json` `logic` is `native`. Each app implements `HomeViewModel` (`useHomeViewModel` on web) beside `HomeScreen`. That view model owns bounce, spawn, counters, presets, and the HUD snapshot. Screens draw the snapshot. Do not add `core/`. Do not call shared Rust for Home.
-- Nothing is stored across launches. Home has no repository.
+- `contracts/app.json` `logic` is `shared`. Bounce, spawn, counters, presets, and the HUD snapshot live in the shared Home store. Each app's generated `HomeViewModel` (`HomeViewModelProvider` on web) copies that snapshot. Screens draw it and send actions.
+- Nothing is stored across launches. Home has no stored ids. The generated view model still takes a no-op `HomeRepository` because every shared store is generated with a repository; `HomeEffect.None` is never emitted.
 - Default benchmark is Light. Home starts idle: `running` is false and `started` is false.
 - Light: 2 start balls, cap 100. Medium: cap 500. Heavy: cap 1000. Extreme: cap 5000. Stress: cap 10000. Every preset uses start count 2, speed 180, radius 22, multiplier 8, seed 1. Trails, glow, ball collisions, and wall duplication start on.
 - Numeric controls clamp: initial balls 1…500, speed 20…600, radius 4…48, cap 1…10000, multiplier 1…16. A non-finite speed or radius falls back to 180 or 22. Start count is also capped by the current cap.
@@ -161,5 +161,5 @@ The first screen. It runs a ball arena with Start, Pause, Resume, and Reset, edi
 - Assumption: a wall hit adds up to the duplication multiplier in new balls.
 - Assumption: preset numbers are caps. Start count stays at the Initial balls control unless a preset also sets it; every preset starts with 2.
 - Assumption: last benchmark and controls are not stored across launches.
-- Assumption: Home simulation lives in each app's `HomeViewModel`, matching `logic: native`. Shared Rust is not used for Home.
+- Assumption: Home simulation lives in the shared Home store, matching `logic: shared`.
 - AC-home-2 and AC-home-3 are `(ui)` criteria, so each platform covers them with a test that drives the real UI.

@@ -1,10 +1,13 @@
 import { AppCard } from '#/core/designsystem/AppCard'
 import { Page } from '#/core/designsystem/Page'
+import { syncInstall } from '#/features/notifications/installs'
+import { useNotificationPreference } from '#/features/settings/notificationPreference'
 import { AppIdentity } from '#/generated/app'
+import { Appearance, appearanceId, appearanceOptions } from '#/generated/logic/logic'
 import { strings } from '#/generated/strings'
-import { Appearance, appearanceId, appearanceOptions, useSettingsViewModel } from '#/features/settings/settingsViewModel'
+import { SettingsViewModelProvider, useSettingsActions, useSettingsState } from '#/features/settings/settingsViewModel'
 
-/** Contract copy for an appearance id. */
+/** Contract copy for an appearance id. The choice itself comes from Rust. */
 function appearanceLabel(appearance: Appearance) {
   switch (appearance) {
     case Appearance.System:
@@ -19,7 +22,17 @@ function appearanceLabel(appearance: Appearance) {
 }
 
 export function SettingsScreen() {
-  const viewModel = useSettingsViewModel()
+  return (
+    <SettingsViewModelProvider>
+      <SettingsPage />
+    </SettingsViewModelProvider>
+  )
+}
+
+function SettingsPage() {
+  const appearance = useSettingsState((state) => state.appearance)
+  const { selectAppearance } = useSettingsActions()
+  const notifications = useNotificationPreference()
   const options = appearanceOptions().map((choice) => ({
     appearance: choice,
     id: appearanceId(choice),
@@ -43,8 +56,8 @@ export function SettingsScreen() {
                   type="radio"
                   name="appearance"
                   value={option.id}
-                  checked={viewModel.appearance === option.appearance}
-                  onChange={() => void viewModel.selectAppearance(option.appearance)}
+                  checked={appearance === option.appearance}
+                  onChange={() => void selectAppearance(option.appearance)}
                   className="size-4 accent-primary"
                 />
                 <span className="text-body">{option.label}</span>
@@ -52,6 +65,37 @@ export function SettingsScreen() {
             ))}
           </div>
         </fieldset>
+      </AppCard>
+
+      <AppCard>
+        <div className="flex min-h-touch-target items-center justify-between gap-md">
+          <div>
+            <h2 className="text-label text-on-surface-variant">{strings.settingsNotificationsTitle}</h2>
+            <p className="mt-xs text-body">{strings.settingsNotificationsBody}</p>
+          </div>
+          <input
+            type="checkbox"
+            role="switch"
+            data-testid="settings.notifications"
+            aria-label={strings.settingsNotificationsTitle}
+            checked={notifications.enabled}
+            onChange={(event) => {
+              const enabled = event.target.checked
+              if (!enabled || typeof Notification === 'undefined') {
+                void notifications.select(enabled).then(() => syncInstall(enabled))
+                return
+              }
+              if (Notification.permission === 'denied') return
+              const apply = (permission: NotificationPermission) => {
+                const allowed = permission === 'granted'
+                void notifications.select(allowed).then(() => syncInstall(allowed))
+              }
+              if (Notification.permission === 'granted') apply('granted')
+              else void Notification.requestPermission().then(apply)
+            }}
+            className="size-4 accent-primary"
+          />
+        </div>
       </AppCard>
 
       <AppCard>

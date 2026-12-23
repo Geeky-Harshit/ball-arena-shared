@@ -5,7 +5,11 @@ import UIKit
 struct RootView: View {
     @Environment(AppContainer.self) private var container
     @State private var path: [Route] = []
-    @State private var homeViewModel = HomeViewModel()
+    @State private var homeViewModel: HomeViewModel
+
+    init(container: AppContainer) {
+        _homeViewModel = State(initialValue: HomeViewModel(repository: container.homeRepository))
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -13,12 +17,15 @@ struct RootView: View {
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .settings:
-                        SettingsScreen(viewModel: SettingsViewModel(repository: container.settingsRepository))
+                        SettingsScreen(
+                            viewModel: SettingsViewModel(repository: container.settingsRepository),
+                            notificationsRepository: container.notificationsRepository
+                        )
                     }
                 }
         }
         .onChange(of: container.settingsRepository.stored, initial: true) { _, stored in
-            apply(appearanceFromId(stored))
+            apply(settingsLoad(stored: stored).appearance)
         }
     }
 

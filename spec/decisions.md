@@ -2,6 +2,10 @@
 
 A dated log of product and technical decisions, and of assumptions made along the way. Newest first.
 
+## 2026-12-23: Home simulation lives in shared Rust
+
+`contracts/app.json` is `logic: shared`. Bounce, spawn, counters, presets, and the HUD snapshot live in the shared Home store. Each app's generated `HomeViewModel` copies that snapshot. Screens draw it. Nothing is stored across launches.
+
 ## 2026-12-22: Home simulation lives in each app
 
 `contracts/app.json` keeps `logic: native`. Each app's `HomeViewModel` owns bounce, spawn, counters, presets, and the HUD snapshot. Screens draw that snapshot. Shared Rust is not used for Home. Nothing is stored across launches.
@@ -13,6 +17,10 @@ Animator's Home screen is the arena. Default benchmark is Light (2 start balls, 
 ## 2026-12-22: Product is Animator, strict consistency
 
 The product name is Animator. Consistency is `strict`: the same features, screens, and behavior on iOS, Android, and web, with native controls.
+
+## 2026-12-23: Settings state lives in shared Rust
+
+What the user sees does not change. The shared Settings store owns the appearance choice: the default for a missing or unknown stored value, the next choice after a tap, and the id to persist. Repositories store the raw string under `settings.appearance`. Copy, the version line, and applying the choice to UIKit, the system night mode, or the document stay in the apps. The web document script that runs before hydration still matches `appearanceIsDark`.
 
 ## 2026-12-02: Settings state lives in each app
 
@@ -58,3 +66,7 @@ Configured as **strict**: same features, screens and behavior on every platform,
 ## 2026-12-22: Platforms
 
 Maintaining **iOS, Android and web**.
+
+## 2026-12-23: Logic
+
+Product state is now **shared Rust**.

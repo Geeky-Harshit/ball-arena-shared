@@ -3,6 +3,7 @@ import { RouterProvider, createMemoryHistory, createRouter } from '@tanstack/rea
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { AppContainer } from '#/core/AppContainer'
+import { NoOpHomeRepository } from '#/features/home/NoOpHomeRepository'
 import { InMemoryNotificationsRepository } from '#/features/notifications/InMemoryNotificationsRepository'
 import { InMemorySettingsRepository } from '#/features/settings/InMemorySettingsRepository'
 import { routeTree } from '#/routeTree.gen'
@@ -15,6 +16,7 @@ export function testContainer(overrides: Partial<AppContainer> = {}): AppContain
   return {
     settingsRepository: new InMemorySettingsRepository(),
     notificationsRepository: new InMemoryNotificationsRepository(),
+    homeRepository: new NoOpHomeRepository(),
     ...overrides,
   }
 }

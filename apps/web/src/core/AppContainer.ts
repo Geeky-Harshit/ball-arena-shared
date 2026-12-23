@@ -1,3 +1,5 @@
+import { NoOpHomeRepository } from '#/features/home/NoOpHomeRepository'
+import type { HomeRepository } from '#/features/home/homeViewModel'
 import { browserNotifications } from '#/features/notifications/BrowserNotifications'
 import { LocalNotificationsRepository } from '#/features/notifications/LocalNotificationsRepository'
 import type { NotificationsRepository } from '#/features/notifications/NotificationsRepository'
@@ -13,6 +15,7 @@ import type { SettingsRepository } from '#/features/settings/settingsViewModel'
 export interface AppContainer {
   settingsRepository: SettingsRepository
   notificationsRepository: NotificationsRepository
+  homeRepository: HomeRepository
 }
 
 export function createAppContainer(): AppContainer {
@@ -23,5 +26,6 @@ export function createAppContainer(): AppContainer {
   return {
     settingsRepository: new LocalStorageSettingsRepository(storage),
     notificationsRepository: notifications,
+    homeRepository: new NoOpHomeRepository(),
   }
 }

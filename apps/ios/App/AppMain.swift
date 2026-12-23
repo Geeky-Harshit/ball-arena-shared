@@ -28,7 +28,7 @@ struct AppMain: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            RootView(container: container)
                 .environment(container)
         }
     }

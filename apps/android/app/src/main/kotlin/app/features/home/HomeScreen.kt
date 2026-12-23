@@ -60,6 +60,9 @@ import app.generated.AppIdentity
 import app.generated.AppSize
 import app.generated.AppSpacing
 import app.generated.AppTypography
+import app.generated.Benchmark
+import app.generated.HomeState
+import app.generated.homeLoad
 
 /** Counts Home shell compositions so AC-home-14 can assert ticks do not redraw the shell. */
 internal object HomeShellComposition {
@@ -68,8 +71,8 @@ internal object HomeShellComposition {
 
 @Composable
 fun HomeScreen(viewModel: HomeViewModel, onOpenSettings: () -> Unit) {
-    val running by viewModel.runningFlow.collectAsStateWithLifecycle()
-    val started by viewModel.startedFlow.collectAsStateWithLifecycle()
+    val running by viewModel.running.collectAsStateWithLifecycle()
+    val started by viewModel.started.collectAsStateWithLifecycle()
     HomeShell(
         viewModel = viewModel,
         running = running,
@@ -155,12 +158,12 @@ private fun HomeHud(viewModel: HomeViewModel) {
             horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
         ) {
-            HudIntMetric(stringResource(R.string.home_metrics_active_balls), "home.metrics.activeBalls", viewModel.activeBallsFlow)
-            HudIntMetric(stringResource(R.string.home_metrics_total_created), "home.metrics.totalCreated", viewModel.totalCreatedFlow)
-            HudIntMetric(stringResource(R.string.home_metrics_wall_collisions), "home.metrics.wallCollisions", viewModel.wallCollisionsFlow)
-            HudFpsMetric(stringResource(R.string.home_metrics_fps), "home.metrics.fps", viewModel.fpsFlow)
-            HudFpsMetric(stringResource(R.string.home_metrics_max_fps), "home.metrics.maxFps", viewModel.maxFpsFlow)
-            HudFpsMetric(stringResource(R.string.home_metrics_min_fps), "home.metrics.minFps", viewModel.minFpsFlow)
+            HudIntMetric(stringResource(R.string.home_metrics_active_balls), "home.metrics.activeBalls", viewModel.activeBalls)
+            HudIntMetric(stringResource(R.string.home_metrics_total_created), "home.metrics.totalCreated", viewModel.totalCreated)
+            HudIntMetric(stringResource(R.string.home_metrics_wall_collisions), "home.metrics.wallCollisions", viewModel.wallCollisions)
+            HudFpsMetric(stringResource(R.string.home_metrics_fps), "home.metrics.fps", viewModel.fps)
+            HudFpsMetric(stringResource(R.string.home_metrics_max_fps), "home.metrics.maxFps", viewModel.maxFps)
+            HudFpsMetric(stringResource(R.string.home_metrics_min_fps), "home.metrics.minFps", viewModel.minFps)
             HudMemoryMetric(viewModel)
             HudElapsedMetric(viewModel)
             HudBenchmarkMetric(viewModel)
@@ -182,14 +185,14 @@ private fun HudFpsMetric(label: String, tag: String, flow: StateFlow<Double>) {
 
 @Composable
 private fun HudMemoryMetric(viewModel: HomeViewModel) {
-    val memory by viewModel.memoryMbFlow.collectAsStateWithLifecycle()
+    val memory by viewModel.memory.collectAsStateWithLifecycle()
     val text = if (memory < 0.0) stringResource(R.string.home_metrics_unavailable) else memory.toInt().toString()
     HudMetric(label = stringResource(R.string.home_metrics_memory), value = text, tag = "home.metrics.memory")
 }
 
 @Composable
 private fun HudElapsedMetric(viewModel: HomeViewModel) {
-    val elapsed by viewModel.elapsedFlow.collectAsStateWithLifecycle()
+    val elapsed by viewModel.elapsed.collectAsStateWithLifecycle()
     HudMetric(
         label = stringResource(R.string.home_metrics_elapsed),
         value = elapsed.toString(),
@@ -199,7 +202,7 @@ private fun HudElapsedMetric(viewModel: HomeViewModel) {
 
 @Composable
 private fun HudBenchmarkMetric(viewModel: HomeViewModel) {
-    val benchmark by viewModel.benchmarkFlow.collectAsStateWithLifecycle()
+    val benchmark by viewModel.benchmark.collectAsStateWithLifecycle()
     HudMetric(
         label = stringResource(R.string.home_metrics_benchmark),
         value = stringResource(benchmarkLabel(benchmark)),
@@ -217,7 +220,7 @@ private fun HudMetric(label: String, value: String, tag: String) {
 
 @Composable
 private fun HomeCapBanner(viewModel: HomeViewModel) {
-    val capReached by viewModel.capReachedFlow.collectAsStateWithLifecycle()
+    val capReached by viewModel.capReached.collectAsStateWithLifecycle()
     if (capReached) {
         Text(
             stringResource(R.string.home_cap_reached),
@@ -230,11 +233,11 @@ private fun HomeCapBanner(viewModel: HomeViewModel) {
 
 @Composable
 private fun HomeArena(viewModel: HomeViewModel, running: Boolean, modifier: Modifier = Modifier) {
-    val balls by viewModel.ballsFlow.collectAsStateWithLifecycle()
-    val trails by viewModel.trailsFlow.collectAsStateWithLifecycle()
-    val glow by viewModel.glowFlow.collectAsStateWithLifecycle()
-    val arenaWidth by viewModel.arenaWidthFlow.collectAsStateWithLifecycle()
-    val arenaHeight by viewModel.arenaHeightFlow.collectAsStateWithLifecycle()
+    val balls by viewModel.balls.collectAsStateWithLifecycle()
+    val trails by viewModel.trails.collectAsStateWithLifecycle()
+    val glow by viewModel.glow.collectAsStateWithLifecycle()
+    val arenaWidth by viewModel.arenaWidth.collectAsStateWithLifecycle()
+    val arenaHeight by viewModel.arenaHeight.collectAsStateWithLifecycle()
     val colors = AppTheme.colors
     val palette = remember(colors) {
         listOf(colors.ball1, colors.ball2, colors.ball3, colors.ball4, colors.ball5, colors.ball6, colors.ball7, colors.ball8)
@@ -242,8 +245,9 @@ private fun HomeArena(viewModel: HomeViewModel, running: Boolean, modifier: Modi
     val arenaFill = colors.surfaceVariant
     val trailFade = colors.surfaceVariant.copy(alpha = 0.28f)
     val arenaLabel = stringResource(R.string.home_arena)
-    var canvasWidth by remember { mutableDoubleStateOf(HomeViewModel.DEFAULT_ARENA_WIDTH) }
-    var canvasHeight by remember { mutableDoubleStateOf(HomeViewModel.DEFAULT_ARENA_HEIGHT) }
+    val defaultArena = remember { homeLoad() }
+    var canvasWidth by remember { mutableDoubleStateOf(defaultArena.arenaWidth) }
+    var canvasHeight by remember { mutableDoubleStateOf(defaultArena.arenaHeight) }
     val latestWidth = rememberUpdatedState(canvasWidth)
     val latestHeight = rememberUpdatedState(canvasHeight)
 
@@ -336,7 +340,7 @@ private fun HomeActionButton(label: String, tag: String, enabled: Boolean, onCli
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HomePresets(viewModel: HomeViewModel) {
-    val selected by viewModel.benchmarkFlow.collectAsStateWithLifecycle()
+    val selected by viewModel.benchmark.collectAsStateWithLifecycle()
     AppCard {
         Text(stringResource(R.string.home_presets_title), style = AppTypography.label, color = AppTheme.colors.onSurfaceVariant)
         FlowRow(
@@ -346,7 +350,7 @@ private fun HomePresets(viewModel: HomeViewModel) {
         ) {
             Benchmark.entries.forEach { preset ->
                 Button(
-                    onClick = { viewModel.selectBenchmark(preset) },
+                    onClick = { viewModel.chooseBenchmark(preset) },
                     enabled = preset != selected,
                     modifier = Modifier.height(AppSize.touchTarget),
                     contentPadding = ControlContentPadding,
@@ -360,23 +364,23 @@ private fun HomePresets(viewModel: HomeViewModel) {
 
 @Composable
 private fun HomeControls(viewModel: HomeViewModel) {
-    val initialBalls by viewModel.initialBallsFlow.collectAsStateWithLifecycle()
-    val speed by viewModel.speedFlow.collectAsStateWithLifecycle()
-    val radius by viewModel.radiusFlow.collectAsStateWithLifecycle()
-    val maximumBalls by viewModel.maximumBallsFlow.collectAsStateWithLifecycle()
-    val multiplier by viewModel.multiplierFlow.collectAsStateWithLifecycle()
-    val seed by viewModel.seedFlow.collectAsStateWithLifecycle()
-    val trails by viewModel.trailsFlow.collectAsStateWithLifecycle()
-    val glow by viewModel.glowFlow.collectAsStateWithLifecycle()
-    val collisions by viewModel.ballCollisionsFlow.collectAsStateWithLifecycle()
-    val duplication by viewModel.wallDuplicationFlow.collectAsStateWithLifecycle()
+    val initialBalls by viewModel.initialBalls.collectAsStateWithLifecycle()
+    val speed by viewModel.speed.collectAsStateWithLifecycle()
+    val radius by viewModel.radius.collectAsStateWithLifecycle()
+    val cap by viewModel.cap.collectAsStateWithLifecycle()
+    val multiplier by viewModel.multiplier.collectAsStateWithLifecycle()
+    val seed by viewModel.seed.collectAsStateWithLifecycle()
+    val trails by viewModel.trails.collectAsStateWithLifecycle()
+    val glow by viewModel.glow.collectAsStateWithLifecycle()
+    val collisions by viewModel.ballCollisions.collectAsStateWithLifecycle()
+    val duplication by viewModel.wallDuplication.collectAsStateWithLifecycle()
 
     AppCard(modifier = Modifier.testTag("home.controls")) {
         Text(stringResource(R.string.home_controls_title), style = AppTypography.label, color = AppTheme.colors.onSurfaceVariant)
         HomeIntField(stringResource(R.string.home_initial_balls), "home.initialBalls", initialBalls, viewModel::setInitialBalls)
         HomeDoubleField(stringResource(R.string.home_ball_speed), "home.ballSpeed", speed, viewModel::setSpeed)
         HomeDoubleField(stringResource(R.string.home_ball_radius), "home.ballRadius", radius, viewModel::setRadius)
-        HomeIntField(stringResource(R.string.home_maximum_balls), "home.maximumBalls", maximumBalls, viewModel::setMaximumBalls)
+        HomeIntField(stringResource(R.string.home_maximum_balls), "home.maximumBalls", cap, viewModel::setCap)
         HomeIntField(stringResource(R.string.home_duplication_multiplier), "home.duplicationMultiplier", multiplier, viewModel::setMultiplier)
         HomeLongField(stringResource(R.string.home_random_seed), "home.randomSeed", seed, viewModel::setSeed)
         HomeToggle(stringResource(R.string.home_ball_trails), "home.ballTrails", trails, viewModel::setTrails)
@@ -467,7 +471,7 @@ fun HomeContent(
     onInitialBalls: (Int) -> Unit = {},
     onSpeed: (Double) -> Unit = {},
     onRadius: (Double) -> Unit = {},
-    onMaximumBalls: (Int) -> Unit = {},
+    onCap: (Int) -> Unit = {},
     onMultiplier: (Int) -> Unit = {},
     onSeed: (Long) -> Unit = {},
     onTrails: (Boolean) -> Unit = {},
@@ -520,7 +524,7 @@ fun HomeContent(
                     onInitialBalls = onInitialBalls,
                     onSpeed = onSpeed,
                     onRadius = onRadius,
-                    onMaximumBalls = onMaximumBalls,
+                    onMaximumBalls = onCap,
                     onMultiplier = onMultiplier,
                     onSeed = onSeed,
                     onTrails = onTrails,
@@ -560,7 +564,7 @@ private fun StaticHud(state: HomeUiState) {
             HudMetric(stringResource(R.string.home_metrics_fps), state.fps.toInt().toString(), "home.metrics.fps")
             HudMetric(stringResource(R.string.home_metrics_max_fps), state.maxFps.toInt().toString(), "home.metrics.maxFps")
             HudMetric(stringResource(R.string.home_metrics_min_fps), state.minFps.toInt().toString(), "home.metrics.minFps")
-            val memory = if (state.memoryMb < 0.0) stringResource(R.string.home_metrics_unavailable) else state.memoryMb.toInt().toString()
+            val memory = if (state.memory < 0.0) stringResource(R.string.home_metrics_unavailable) else state.memory.toInt().toString()
             HudMetric(stringResource(R.string.home_metrics_memory), memory, "home.metrics.memory")
             HudMetric(stringResource(R.string.home_metrics_elapsed), state.elapsed.toString(), "home.metrics.elapsed")
             HudMetric(stringResource(R.string.home_metrics_benchmark), stringResource(benchmarkLabel(state.benchmark)), "home.metrics.benchmark")
@@ -636,7 +640,7 @@ private fun StaticControls(
         HomeIntField(stringResource(R.string.home_initial_balls), "home.initialBalls", state.initialBalls, onInitialBalls)
         HomeDoubleField(stringResource(R.string.home_ball_speed), "home.ballSpeed", state.speed, onSpeed)
         HomeDoubleField(stringResource(R.string.home_ball_radius), "home.ballRadius", state.radius, onRadius)
-        HomeIntField(stringResource(R.string.home_maximum_balls), "home.maximumBalls", state.maximumBalls, onMaximumBalls)
+        HomeIntField(stringResource(R.string.home_maximum_balls), "home.maximumBalls", state.cap, onMaximumBalls)
         HomeIntField(stringResource(R.string.home_duplication_multiplier), "home.duplicationMultiplier", state.multiplier, onMultiplier)
         HomeLongField(stringResource(R.string.home_random_seed), "home.randomSeed", state.seed, onSeed)
         HomeToggle(stringResource(R.string.home_ball_trails), "home.ballTrails", state.trails, onTrails)
@@ -650,9 +654,39 @@ private fun StaticControls(
 @Composable
 private fun HomeScreenPreview() {
     AppTheme(darkTheme = false) {
-        HomeContent(state = HomeViewModel().uiState.value, onOpenSettings = {})
+        HomeContent(state = homeUiState(homeLoad()), onOpenSettings = {})
     }
 }
+
+private fun homeUiState(state: HomeState) = HomeUiState(
+    running = state.running,
+    started = state.started,
+    balls = state.balls,
+    activeBalls = state.activeBalls,
+    totalCreated = state.totalCreated,
+    wallCollisions = state.wallCollisions,
+    fps = state.fps,
+    minFps = state.minFps,
+    maxFps = state.maxFps,
+    memory = state.memory,
+    elapsed = state.elapsed,
+    benchmark = state.benchmark,
+    initialBalls = state.initialBalls,
+    speed = state.speed,
+    radius = state.radius,
+    cap = state.cap,
+    multiplier = state.multiplier,
+    seed = state.seed,
+    trails = state.trails,
+    glow = state.glow,
+    ballCollisions = state.ballCollisions,
+    wallDuplication = state.wallDuplication,
+    arenaWidth = state.arenaWidth,
+    arenaHeight = state.arenaHeight,
+    capReached = state.capReached,
+    rng = state.rng,
+    nextId = state.nextId,
+)
 
 private fun benchmarkLabel(benchmark: Benchmark): Int = when (benchmark) {
     Benchmark.LIGHT -> R.string.home_benchmark_light

@@ -1,7 +1,15 @@
 package app.features.settings
 
+import app.features.notifications.DataStoreNotificationsRepository
+import app.features.notifications.InMemoryNotificationsRepository
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import app.generated.AppIdentity
+import app.generated.Appearance
+import app.generated.SettingsEffect
+import app.generated.appearanceIsDark
+import app.generated.selectAppearance as selectAppearanceAction
+import app.generated.settingsLoad
+import app.generated.settingsReduce
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +24,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -48,13 +57,15 @@ class SettingsTest {
         val viewModel = SettingsViewModel(repository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
-        assertEquals(Appearance.SYSTEM, viewModel.uiState.value.appearance)
+        val loaded = settingsLoad(null)
+        assertEquals(loaded.appearance, viewModel.uiState.value.appearance)
 
         val unknown = InMemorySettingsRepository("sepia")
         val unknownModel = SettingsViewModel(unknown)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { unknownModel.uiState.collect {} }
         assertEquals("sepia", unknown.stored.first())
-        assertEquals(Appearance.SYSTEM, unknownModel.uiState.value.appearance)
+        assertEquals(settingsLoad("sepia").appearance, unknownModel.uiState.value.appearance)
+        assertEquals(loaded.appearance, unknownModel.uiState.value.appearance)
         scope.coroutineContext[Job]?.cancelAndJoin()
     }
 
@@ -63,12 +74,17 @@ class SettingsTest {
         val repository = InMemorySettingsRepository()
         val viewModel = SettingsViewModel(repository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val step = settingsReduce(settingsLoad(null), selectAppearanceAction(Appearance.DARK))
 
         viewModel.selectAppearance(Appearance.DARK)
 
         // MainActivity themes the whole app from the repository's appearance.
-        assertEquals(Appearance.DARK, viewModel.uiState.value.appearance)
-        assertEquals("dark", repository.stored.first())
+        assertEquals(step.state.appearance, viewModel.uiState.value.appearance)
+        val effect = step.effects.single() as SettingsEffect.PersistAppearance
+        assertEquals(effect.id, repository.stored.first())
+        assertTrue(appearanceIsDark(Appearance.DARK, systemIsDark = false))
+        assertTrue(appearanceIsDark(Appearance.SYSTEM, systemIsDark = true))
+        assertFalse(appearanceIsDark(Appearance.LIGHT, systemIsDark = true))
     }
 
     @Test
@@ -82,9 +98,7 @@ class SettingsTest {
         val secondLaunch = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
         val restored = launchRepository(file, secondLaunch).stored.first()
         assertEquals("light", restored)
-        val viewModel = SettingsViewModel(InMemorySettingsRepository(restored))
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        assertEquals(Appearance.LIGHT, viewModel.uiState.value.appearance)
+        assertEquals(settingsLoad("light").appearance, settingsLoad(restored).appearance)
         secondLaunch.coroutineContext[Job]?.cancelAndJoin()
     }
 
@@ -92,5 +106,29 @@ class SettingsTest {
     fun `AC-settings-4 shows the app version and build number`() {
         assertTrue(AppIdentity.VERSION.isNotEmpty())
         assertTrue(AppIdentity.BUILD > 0)
+    }
+
+    @Test
+    fun `AC-settings-5 notifications default to off`() = runTest {
+        val repository = InMemoryNotificationsRepository()
+        assertFalse(repository.enabled.first())
+    }
+
+    @Test
+    fun `AC-settings-6 turning notifications on is still on after a restart`() = runTest {
+        val file = File(folder.root, "notifications.preferences_pb")
+        fun open(scope: CoroutineScope) = DataStoreNotificationsRepository(
+            PreferenceDataStoreFactory.create(scope = scope, produceFile = { file }),
+        )
+
+        val first = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
+        val repo = open(first)
+        repo.setEnabled(true)
+        assertTrue(repo.enabled.first())
+        first.coroutineContext[Job]?.cancelAndJoin()
+
+        val second = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
+        assertTrue(open(second).enabled.first())
+        second.coroutineContext[Job]?.cancelAndJoin()
     }
 }

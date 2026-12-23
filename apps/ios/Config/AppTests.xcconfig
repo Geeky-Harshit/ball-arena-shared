@@ -12,3 +12,5 @@ BUNDLE_LOADER = $(TEST_HOST)
 // The app module imports LogicFFI. The test target's explicit module build has to see that map too.
 HEADER_SEARCH_PATHS = $(inherited) $(SRCROOT)/App/Generated
 SWIFT_INCLUDE_PATHS = $(inherited) $(SRCROOT)/App/Generated
+
+OTHER_SWIFT_FLAGS = $(inherited) -Xcc -fmodule-map-file=$(SRCROOT)/App/Generated/LogicFFI.modulemap

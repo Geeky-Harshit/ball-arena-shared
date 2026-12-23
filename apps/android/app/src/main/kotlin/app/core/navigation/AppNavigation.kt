@@ -43,7 +43,7 @@ fun AppNavigation() {
         entryProvider = entryProvider {
             entry<Route.Home> {
                 HomeScreen(
-                    viewModel = viewModel { HomeViewModel() },
+                    viewModel = viewModel { HomeViewModel(container.homeRepository) },
                     onOpenSettings = { backStack.add(Route.Settings) },
                 )
             }
@@ -52,6 +52,7 @@ fun AppNavigation() {
                     viewModel = viewModel {
                         SettingsViewModel(container.settingsRepository)
                     },
+                    notifications = container.notificationsRepository,
                     onBack = { backStack.removeLastOrNull() },
                 )
             }

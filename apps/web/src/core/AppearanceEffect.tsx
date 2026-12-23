@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useHydrated } from '#/core/hydrated'
-import { appearanceFromId, appearanceIsDark, settingsStoredQuery } from '#/features/settings/settingsViewModel'
+import { appearanceIsDark, settingsLoad } from '#/generated/logic/logic'
+import { settingsStoredQuery } from '#/features/settings/settingsViewModel'
 import { APPEARANCE_STORAGE_KEY } from '#/features/settings/LocalStorageSettingsRepository'
 
 /**
@@ -21,7 +22,7 @@ export function AppearanceEffect() {
   const { container } = useRouteContext({ from: '__root__' })
   const { data, isSuccess } = useQuery(settingsStoredQuery(container.settingsRepository))
   const hydrated = useHydrated()
-  const appearance = appearanceFromId(hydrated && isSuccess ? data : null)
+  const appearance = settingsLoad(hydrated && isSuccess ? data : null).appearance
 
   useEffect(() => {
     // Leave the head script's class in place until the stored id is actually loaded.
